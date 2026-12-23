@@ -41,6 +41,11 @@ class BusinessHoursService {
 	public const TTL = 6 * HOUR_IN_SECONDS;
 
 	/**
+	 * How long a lookup that failed is left alone before it is tried again.
+	 */
+	public const FAILURE_TTL = 5 * MINUTE_IN_SECONDS;
+
+	/**
 	 * Timeout for a lookup that happens inside a page render.
 	 *
 	 * The portal shortcode blocks on this, so it gets the same short leash
@@ -450,15 +455,13 @@ class BusinessHoursService {
 
 		$response = ( new TDApiService() )->getRequest( THRIVEDESK_API_URL . $path, self::RENDER_TIMEOUT );
 
-		// Failures are cached too, and for the full TTL. An empty list and a
-		// list we could not fetch look identical to every caller, so re-asking
-		// on the next render would buy nothing and cost a round trip per page
-		// view. "Clear portal cache" is the way back.
-		$list = ( is_array( $response ) && ! isset( $response['wp_error'] ) && isset( $response['data'] ) && is_array( $response['data'] ) )
-			? array_values( array_filter( $response['data'], 'is_array' ) )
-			: [];
+		$answered = is_array( $response ) && ! isset( $response['wp_error'] ) && isset( $response['data'] ) && is_array( $response['data'] );
+		$list     = $answered ? array_values( array_filter( $response['data'], 'is_array' ) ) : [];
 
-		set_transient( $transient, $list, self::TTL );
+		// Failures are cached too, so that a helpdesk which is down does not
+		// cost a round trip per page view, but only briefly: every caller reads
+		// one as "no hours to show", and the hours are usually still there.
+		set_transient( $transient, $list, $answered ? self::TTL : self::FAILURE_TTL );
 
 		return $list;
 	}

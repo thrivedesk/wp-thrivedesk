@@ -139,6 +139,10 @@ class Conversation
             // logged-in portal user, so it must not evict other customers.
             $conversations = self::get_conversations(true, self::referred_page());
 
+            if (isset($conversations['wp_error'])) {
+                wp_send_json_error(['message' => __('Failed to reload tickets', 'thrivedesk')]);
+            }
+
             wp_send_json_success([
                 'message' => __('Tickets reloaded successfully', 'thrivedesk'),
                 'data' => $conversations
@@ -289,8 +293,11 @@ class Conversation
 			wp_die();
         }
 
+        $workspace_id      = get_option('td_helpdesk_system_info')['id'] ?? null;
+        $is_same_workspace = $is_same_key || $workspace_id === ( $data['company']['id'] ?? '' );
+
         // Verified: only now does this key become the key on file.
-        $this->reset_td_settings($apiKey);
+        $this->reset_td_settings($apiKey, $is_same_workspace);
 
         Admin::set_api_verification_status(true);
 
@@ -308,17 +315,26 @@ class Conversation
     /**
      * Update the helpdesk settings
      *
+     * @param string $apiKey            Key that has just been verified.
+     * @param bool   $is_same_workspace Whether it opens the workspace this site
+     *                                  was already set up for. The assistant,
+     *                                  inbox and help center only mean something
+     *                                  there, so any other key clears them.
+     *
      * @return void
      */
-    public function reset_td_settings($apiKey): void
+    public function reset_td_settings($apiKey, bool $is_same_workspace = false): void
     {
         if (get_option('td_helpdesk_settings')) {
             // update option to database with new api key
             $td_helpdesk_settings = get_option('td_helpdesk_settings');
             $td_helpdesk_settings['td_helpdesk_api_key'] = $apiKey;
-            $td_helpdesk_settings['td_helpdesk_assistant_id'] = '';
-            $td_helpdesk_settings['td_helpdesk_inbox_id'] = '';
-            $td_helpdesk_settings['td_knowledgebase_slug'] = '';
+
+            if (! $is_same_workspace) {
+                $td_helpdesk_settings['td_helpdesk_assistant_id'] = '';
+                $td_helpdesk_settings['td_helpdesk_inbox_id'] = '';
+                $td_helpdesk_settings['td_knowledgebase_slug'] = '';
+            }
 
             update_option('td_helpdesk_settings', $td_helpdesk_settings);
             update_option('td_helpdesk_system_info', []);
@@ -397,6 +413,17 @@ class Conversation
                 'td_user_account_pages'                 => $data['td_user_account_pages'] ?? [],
                 'td_assistant_route_list'               => $data['td_assistant_route_list'] ?? [],
             ];
+
+            // Connecting posts the assistant and nothing else, so the rest of
+            // the form is not empty there, it is absent. A site that was set up
+            // before keeps what it had.
+            if (is_array($existing_settings) && ['td_helpdesk_assistant'] === array_keys($data)) {
+                $td_helpdesk_settings = array_merge(
+                    $td_helpdesk_settings,
+                    array_intersect_key($existing_settings, $td_helpdesk_settings),
+                    array_filter(['td_helpdesk_assistant_id' => $data['td_helpdesk_assistant']])
+                );
+            }
 
             if ($existing_settings) {
                 update_option('td_helpdesk_settings', $td_helpdesk_settings);
@@ -580,7 +607,8 @@ class Conversation
 	 * @param bool     $force_refresh Drop this caller's cached page before fetching.
 	 * @param int|null $page          Page to fetch. Defaults to the one in the URL.
 	 *
-	 * @return mixed|null
+	 * @return array The API's page of tickets, [] when there are none, or
+	 *               TDApiService's error array when they could not be fetched.
 	 */
 	public static function get_conversations(bool $force_refresh = false, ?int $page = null)
 	{
@@ -623,10 +651,14 @@ class Conversation
 				// doesn't notify WP on agent activity, so the cache exists only
 				// to absorb rapid reloads, not to "hide" updates.
 				set_transient($cache_key, $response, 30);
+			} elseif (isset($response['wp_error']) && 404 !== ($response['status'] ?? 0)) {
+				// A 404 is how the API answers for an email it has never heard
+				// from, which is a customer with no tickets and not a failure.
+				return $response;
 			}
 		}
 
-        return $data ?? [];
+        return $data ?: [];
 	}
 
 	/**

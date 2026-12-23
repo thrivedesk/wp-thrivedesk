@@ -8,6 +8,7 @@ use ThriveDesk\Services\PortalService;
 
 $conversations       = Conversation::get_conversations();
 $conversation_data   = isset($conversations['data']) ? Conversation::td_conversation_sort_by_status($conversations['data']) : [];
+$is_unavailable      = isset($conversations['wp_error']);
 $links               = $conversations['meta']['links'] ?? [];
 $is_portal_available = (new PortalService())->has_portal_access();
 $settings            = get_td_helpdesk_settings();
@@ -152,7 +153,7 @@ $open_count = $counts['active'] + $counts['open'];
                 <!-- filter tabs, with whether anyone is on the desk beside them -->
                 <div class="td-tabs-row">
                 <div class="td-tabs" role="tablist" aria-label="<?php esc_attr_e('Filter by status', 'thrivedesk'); ?>">
-                    <a href="<?php echo esc_url(remove_query_arg('cv_status', get_permalink())); ?>" class="is-active" role="tab" aria-selected="true" data-filter="all">
+                    <a href="<?php echo esc_url(remove_query_arg(['cv_status', 'cv_page'])); ?>" class="is-active" role="tab" aria-selected="true" data-filter="all">
                         <?php esc_html_e('All', 'thrivedesk'); ?>
                         <span class="td-tab-count"><?php echo (int) $counts['all']; ?></span>
                     </a>
@@ -213,7 +214,18 @@ $open_count = $counts['active'] + $counts['open'];
                 <!-- tickets list -->
                 <div class="td-list-card td-card">
                     <div class="td-card-content">
-                        <?php if (empty($conversation_data)): ?>
+                        <?php if ($is_unavailable): ?>
+                            <div class="td-empty-state">
+                                <div class="td-empty-state-icon">
+                                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 8v4"/><path d="M12 16h.01"/>
+                                    </svg>
+                                </div>
+                                <div class="td-empty-state-title"><?php esc_html_e('Your tickets could not be loaded', 'thrivedesk'); ?></div>
+                                <div class="td-empty-state-text"><?php esc_html_e('Please try again in a few minutes.', 'thrivedesk'); ?></div>
+                            </div>
+                        <?php elseif (empty($conversation_data)): ?>
                             <div class="td-empty-state">
                                 <div class="td-empty-state-icon">
                                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -339,7 +351,7 @@ $open_count = $counts['active'] + $counts['open'];
                                 ?>
                                     <li class="<?php echo !empty($link['active']) ? 'pg-active' : ''; ?>">
                                         <?php if (!empty($link['url'])): ?>
-                                            <a href="<?php echo esc_url(get_permalink() . '?cv_page=' . $page); ?>" aria-label="<?php echo esc_attr($label); ?>">
+                                            <a href="<?php echo esc_url(add_query_arg('cv_page', (int) $page)); ?>" aria-label="<?php echo esc_attr($label); ?>">
                                         <?php else: ?>
                                             <span>
                                         <?php endif; ?>

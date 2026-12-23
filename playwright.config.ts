@@ -55,7 +55,7 @@ export default defineConfig({
 			name: 'customer',
 			use: { ...devices['Desktop Chrome'], storageState: CUSTOMER_STATE },
 			dependencies: ['setup'],
-			testMatch: /portal-customer-scope\.e2e\.ts/,
+			testMatch: /portal-customer-.*\.e2e\.ts/,
 		},
 		{
 			name: 'admin',
