@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         <div class="space-y-1.5">
           <label for="td_helpdesk_api_key" class="block text-sm font-semibold text-slate-700"><?php esc_html_e( 'API Key', 'thrivedesk' ); ?></label>
           <?php // Only a token from an authorization this site started pre-fills the field; see Admin::connect_return_token(). ?>
-          <input type="password" id="td_helpdesk_api_key" autocomplete="off" spellcheck="false" class="w-full p-2! border border-slate-300! shadow-sm rounded" placeholder="<?php esc_attr_e( 'Enter your API Key', 'thrivedesk' ); ?>" value="<?php echo esc_attr( \ThriveDesk\Admin::connect_return_token() ); ?>"/>
+          <input type="password" id="td_helpdesk_api_key" autocomplete="new-password" spellcheck="false" class="w-full p-2! border border-slate-300! shadow-sm rounded" placeholder="<?php esc_attr_e( 'Enter your API Key', 'thrivedesk' ); ?>" value="<?php echo esc_attr( \ThriveDesk\Admin::connect_return_token() ); ?>"/>
         </div>
 
         <?php // Black, so the one action that finishes setup does not read as a peer of the two account links below. ?>

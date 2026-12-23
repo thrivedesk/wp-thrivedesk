@@ -6,10 +6,9 @@
  * selector away from any script on the page (which is exactly what the
  * unescaped assistant/inbox option markup could have been).
  *
- * Masking the field is only half the fix: the admin JS posts whatever is in
- * `#td_helpdesk_api_key` on every save, so the save handler has to read an
- * empty submission as "unchanged". Without that, saving any unrelated setting
- * silently disconnects the integration.
+ * Masking the field is only half the fix: Chrome fills a saved WordPress
+ * password into it, so the settings save must never take a key from the
+ * request. The verify step is the only way a new key gets stored.
  *
  * @package ThriveDesk\Tests
  */
@@ -72,10 +71,6 @@ class ApiKeyMaskingTest extends TD_Ajax_TestCase {
 		$this->assertStringNotContainsString( 'SECRET-KEY', $html );
 	}
 
-	/**
-	 * The companion half. resources/js/admin.js reads #td_helpdesk_api_key and
-	 * sends it with every save, so a blank field must not wipe the stored key.
-	 */
 	public function test_an_empty_submission_keeps_the_stored_key() {
 		$body = $this->save( [ 'td_helpdesk_api_key' => '' ] );
 
@@ -107,14 +102,67 @@ class ApiKeyMaskingTest extends TD_Ajax_TestCase {
 		$this->assertSame( 'docs', $settings['td_knowledgebase_slug'] );
 	}
 
-	public function test_a_deliberately_re_keyed_field_still_replaces_the_stored_key() {
-		$this->save( [ 'td_helpdesk_api_key' => 'NEW-KEY-0001' ] );
-
-		$this->assertSame(
-			'NEW-KEY-0001',
-			get_option( 'td_helpdesk_settings' )['td_helpdesk_api_key'],
-			'"unchanged" must only mean empty, never "ignore what the admin typed"'
+	public function test_a_submitted_key_never_replaces_the_stored_one() {
+		$body = $this->save(
+			[
+				'td_helpdesk_api_key'   => 'the-wordpress-password',
+				'td_knowledgebase_slug' => 'docs',
+			]
 		);
+
+		$settings = get_option( 'td_helpdesk_settings' );
+
+		$this->assertSame( 'success', $body['status'] ?? null );
+		$this->assertSame( 'docs', $settings['td_knowledgebase_slug'] );
+		$this->assertSame(
+			self::KEY,
+			$settings['td_helpdesk_api_key'],
+			'only a key ThriveDesk has verified may replace the one on file'
+		);
+	}
+
+	public function test_a_save_that_sends_no_key_field_keeps_the_stored_key() {
+		$body = $this->save( [ 'td_knowledgebase_slug' => 'docs' ] );
+
+		$settings = get_option( 'td_helpdesk_settings' );
+
+		$this->assertSame( 'success', $body['status'] ?? null );
+		$this->assertSame( 'docs', $settings['td_knowledgebase_slug'] );
+		$this->assertSame( self::KEY, $settings['td_helpdesk_api_key'] );
+	}
+
+	public function test_a_save_with_no_settings_in_it_changes_nothing() {
+		update_option(
+			'td_helpdesk_settings',
+			[
+				'td_helpdesk_api_key'   => self::KEY,
+				'td_knowledgebase_slug' => 'docs',
+			]
+		);
+
+		$body = $this->save( [] );
+
+		$this->assertSame( 'error', $body['status'] ?? null );
+		$this->assertSame( 'docs', get_option( 'td_helpdesk_settings' )['td_knowledgebase_slug'] );
+	}
+
+	/**
+	 * @dataProvider connection_states
+	 */
+	public function test_the_key_field_asks_browsers_not_to_fill_in_a_saved_password( bool $verified ) {
+		update_option( 'td_helpdesk_verified', $verified );
+
+		$this->assertMatchesRegularExpression(
+			'/<input type="password" id="td_helpdesk_api_key"[^>]*autocomplete="new-password"/',
+			$this->render_settings()
+		);
+	}
+
+	public function connection_states(): array {
+		return [
+			'connected'     => [ true ],
+			'not connected' => [ false ],
+		];
 	}
 
 	private function save( array $data ): array {

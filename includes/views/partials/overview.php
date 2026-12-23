@@ -151,8 +151,7 @@ if ( ! $td_summary['connected'] ) {
 				// is still in view-source, in the DOM, in password managers, on a
 				// screen share, and one selector away from any script on the page.
 				// Only a preview is rendered - enough to tell which key is on file,
-				// not enough to use it - and the editable field is left blank,
-				// because submitting it empty means "unchanged".
+				// not enough to use it - and the editable field is left blank.
 				?>
 				<div class="api-key-preview grid grid-cols-[auto_1fr_auto] gap-x-4 gap-y-3 items-center">
 					<span class="<?php echo esc_attr( $td_fact_label ); ?>"><?php esc_html_e( 'API key', 'thrivedesk' ); ?></span>
@@ -177,7 +176,7 @@ if ( ! $td_summary['connected'] ) {
 
 				<div class="api-key-editable hidden">
 					<label for="td_helpdesk_api_key" class="block text-sm font-semibold text-slate-700"><?php esc_html_e( 'New API key', 'thrivedesk' ); ?></label>
-					<input type="password" id="td_helpdesk_api_key" name="td_helpdesk_api_key" value="<?php echo esc_attr( $td_connect_token ); ?>" placeholder="<?php esc_attr_e( 'Paste your API key', 'thrivedesk' ); ?>" autocomplete="off" spellcheck="false" class="mt-2 w-full p-2! border border-slate-300! shadow-sm rounded" />
+					<input type="password" id="td_helpdesk_api_key" name="td_helpdesk_api_key" value="<?php echo esc_attr( $td_connect_token ); ?>" placeholder="<?php esc_attr_e( 'Paste your API key', 'thrivedesk' ); ?>" autocomplete="new-password" spellcheck="false" class="mt-2 w-full p-2! border border-slate-300! shadow-sm rounded" />
 					<p class="td-field-help">
 						<?php
 						printf(

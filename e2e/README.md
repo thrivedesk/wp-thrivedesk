@@ -53,9 +53,9 @@ not include the WP Portal.
   changes for every spec after it, so put back what you touch — see
   `helpers/connection.ts`, which captures the whole settings form and restores
   it through the same controls a person would use.
-- **Verification is destructive.** Submitting a key stores it before checking
-  it, and storing it clears the assistant, inbox and knowledge base. Any spec
-  that verifies has to restore.
+- **Verification is destructive.** A key ThriveDesk accepts is stored, and
+  storing it clears the assistant, inbox and knowledge base. Any spec that
+  verifies has to restore.
 - **Prefer the ids already in the markup** (`#td_helpdesk_api_key`,
   `#td-assistants`, `#td_helpdesk_page_id`, `#td-search-card`, `.td-toast`,
   `[data-plugin]` on an integration card)

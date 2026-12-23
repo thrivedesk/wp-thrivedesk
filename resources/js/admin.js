@@ -1108,7 +1108,6 @@ jQuery(document).ready(($) => {
 				let status = parsedResponse?.status;
 
 				let payload = {
-					td_helpdesk_api_key: td_helpdesk_api_key,
 					td_helpdesk_assistant: (data?.assistants?.length == 1) ? data.assistants[0].id : null,
 				}
 
@@ -1116,7 +1115,6 @@ jQuery(document).ready(($) => {
 					action: 'thrivedesk_helpdesk_form',
 					nonce: thrivedesk.nonce,
 					data: {
-						td_helpdesk_api_key: payload.td_helpdesk_api_key,
 						td_helpdesk_assistant: payload.td_helpdesk_assistant,
 					},
 				}).success(function (response) {
@@ -1185,7 +1183,6 @@ jQuery(document).ready(($) => {
 	});
 
 	async function handleThriveDeskMainForm() {
-		let td_helpdesk_api_key = $('#td_helpdesk_api_key').val();
 		let td_helpdesk_assistant = $('#td-assistants').val();
 		let td_helpdesk_inbox_id = $('#td-inboxes').val();
 		// Get the selected routes as an array
@@ -1208,7 +1205,6 @@ jQuery(document).ready(($) => {
 		let nonce = thrivedesk.nonce;
 		
 		let data = {
-			td_helpdesk_api_key: td_helpdesk_api_key,
 			td_helpdesk_assistant: td_helpdesk_assistant,
 			td_helpdesk_inbox_id: td_helpdesk_inbox_id,
 			td_helpdesk_page_id: td_helpdesk_page_id,
