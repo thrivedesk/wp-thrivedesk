@@ -3,7 +3,7 @@ Contributors: thrivedesk, parvezvai
 Tags: live chat, ai chatbot, helpdesk, customer support, chatbot
 Requires at least: 4.9
 Tested up to: 7.1
-Stable tag: 2.7.3
+Stable tag: 2.7.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -190,6 +190,17 @@ Post in the [support forum](https://wordpress.org/support/plugin/thrivedesk/) fo
 6. The knowledge base editor, with categories, visibility and autosave.
 
 == Changelog ==
+
+= 2.7.4 =
+2026-12-24 - version 2.7.4
+* fix: Sending a reply from the support portal no longer says it could not be sent when ThriveDesk received it. Since 2.7.0 every reply ended in that message, so some customers may have sent the same reply more than once.
+* fix: Connecting again to the same workspace keeps this site's settings. It used to empty the inbox, the ticket page, the help center, the search options, the business hours, the Support tab on My Account and the pages the assistant is hidden on. If you have connected again on an earlier version, look through the settings once.
+* fix: The page links under the ticket list stay on the Support tab of the WooCommerce My Account page, where they used to open the account dashboard.
+* fix: When ThriveDesk cannot be reached, the portal says that the tickets could not be loaded, where before it read "No tickets yet". Business hours are looked up again after five minutes instead of six hours.
+* fix: Changing the quantity of a product variation, or removing one, from the ThriveDesk inbox now changes the WooCommerce order. Removing any product now also lowers the order total, so check the total of orders you removed a product from on an earlier version.
+* fix: A WooCommerce customer's lifetime value counts all their completed orders, not only those among the latest ten, and the list of products to add to an order holds the 100 newest instead of ten.
+* fix: An Easy Digital Downloads customer who bought a product that has since been deleted shows up in the ThriveDesk inbox again.
+* fix: A contact ThriveDesk creates in FunnelKit Automations keeps the first name, and syncing tickets with FluentCRM and FunnelKit no longer reports an error when it worked.
 
 = 2.7.3 =
 2026-12-24 - version 2.7.3
