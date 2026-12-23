@@ -351,7 +351,11 @@ class Conversation
         $data = [];
         
         foreach ($raw_data as $key => $value) {
-            if (is_array($value)) {
+            if ('td_assistant_route_list' === $key) {
+                // sanitize_text_field() strips percent-encoded characters, which
+                // is every letter of a non-Latin permalink.
+                $data[$key] = array_map('esc_url_raw', array_values((array) $value));
+            } elseif (is_array($value)) {
                 // For arrays (like checkboxes), sanitize each element
                 $data[$key] = array_map('sanitize_text_field', array_values($value));
 
