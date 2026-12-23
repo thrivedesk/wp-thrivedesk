@@ -52,6 +52,13 @@ final class Api {
 	private const MAX_ITEM_QUANTITY = 999;
 
 	/**
+	 * How many products the inbox's "Add item" list is given. The app asks for
+	 * it each time a conversation is opened, so it cannot be the whole of a
+	 * large store.
+	 */
+	private const MAX_LISTED_PRODUCTS = 100;
+
+	/**
 	 * The single instance of this class
 	 */
 	private static $instance = null;
@@ -263,6 +270,8 @@ final class Api {
 
 		if ( $syncType ) {
 			$this->plugin->sync_conversation_with_autonami( $syncType, $this->contract_extra() );
+
+			$this->apiResponse->success( 200, [], 'Success' );
 		} else {
 			if ( ! method_exists( $this->plugin, 'prepare_data' ) ) {
 				$this->apiResponse->error( 500, "Method 'prepare_data' not exist in plugin" );
@@ -315,6 +324,7 @@ final class Api {
 
 		$query = new WC_Product_Query( array(
 			'status' => 'publish',
+			'limit'  => self::MAX_LISTED_PRODUCTS,
 			'return' => 'ids',
 		) );
 
@@ -404,6 +414,18 @@ final class Api {
 	}
 
 	/**
+	 * The product id an order line goes by in the inbox, which is the
+	 * variation's own when the customer bought one.
+	 *
+	 * @param \WC_Order_Item_Product $item
+	 *
+	 * @return string
+	 */
+	private function line_product_id( $item ): string {
+		return (string) ( $item->get_variation_id() ?: $item->get_product_id() );
+	}
+
+	/**
 	 * @param $order_id
 	 * @param $product_id
 	 *
@@ -413,8 +435,10 @@ final class Api {
 		$order = $this->guard_order_ownership( $order_id );
 
 		foreach ( $order->get_items() as $item_id => $item ) {
-			if ( $item["product_id"] == $product_id ) {
-				wc_delete_order_item( $item_id );
+			if ( $this->line_product_id( $item ) === $product_id ) {
+				// Not wc_delete_order_item(): the order would keep the line in
+				// memory, and calculate_totals() would go on charging for it.
+				$order->remove_item( $item_id );
 			}
 		}
 
@@ -523,7 +547,7 @@ final class Api {
 		$order = $this->guard_order_ownership( $order_id );
 
 		foreach ( $order->get_items() as $item ) {
-			if ( (string) $item->get_product_id() !== (string) $product_id ) {
+			if ( $this->line_product_id( $item ) !== $product_id ) {
 				continue;
 			}
 
@@ -586,6 +610,8 @@ final class Api {
 
 		if ( $syncType ) {
 			$this->plugin->sync_conversation_with_fluentcrm( $syncType, $this->contract_extra() );
+
+			$this->apiResponse->success( 200, [], 'Success' );
 		} else {
 			if ( ! method_exists( $this->plugin, 'prepare_fluentcrm_data' ) ) {
 				$this->apiResponse->error( 500, "Method 'prepare_fluentcrm_data' not exist in plugin" );

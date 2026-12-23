@@ -125,6 +125,17 @@ abstract class Plugin {
 	}
 
 	/**
+	 * Get the accepted orders the totals are worked out from
+	 *
+	 * @param array $orders Orders as returned by get_orders().
+	 *
+	 * @return array
+	 */
+	protected function get_orders_for_totals( array $orders ): array {
+		return $this->filter_accepted_orders( $orders );
+	}
+
+	/**
 	 * Get the lifetime order value of the customer
 	 *
 	 * @param array $orders Accepted orders.
@@ -168,7 +179,7 @@ abstract class Plugin {
 
 		$orders = $this->get_orders();
 
-		$accepted_orders = $this->filter_accepted_orders( $orders );
+		$accepted_orders = $this->get_orders_for_totals( $orders );
 
 		$this_year_order = $this->get_this_year_order( $accepted_orders );
 

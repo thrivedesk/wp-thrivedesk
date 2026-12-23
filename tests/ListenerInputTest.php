@@ -106,6 +106,44 @@ class ListenerInputTest extends TD_Ajax_TestCase {
 		$this->assertSame( 'extra must be an object.', $body['message'] ?? null );
 	}
 
+	/**
+	 * A sync that worked used to fall through to a bare wp_die(), which
+	 * WordPress answers with a 500 and no message.
+	 *
+	 * @dataProvider conversation_syncs
+	 */
+	public function test_a_conversation_sync_is_answered( string $handler, string $plugin_class, string $sync_type ) {
+		$api         = \ThriveDesk\Api::instance();
+		$plugin_prop = ( new \ReflectionClass( $api ) )->getProperty( 'plugin' );
+		$plugin_prop->setAccessible( true );
+		$plugin_prop->setValue( $api, $plugin_class::instance() );
+
+		$_REQUEST = array(
+			'sync_type' => $sync_type,
+			'email'     => 'customer@example.com',
+		);
+
+		$body = $this->capture_json(
+			function () use ( $api, $handler ) {
+				$api->$handler();
+			}
+		);
+
+		$this->assertSame( 'Success', $body['message'] ?? null );
+	}
+
+	public static function conversation_syncs(): array {
+		$syncs = array();
+
+		foreach ( self::conversation_sync_handlers() as $plugin => $handler ) {
+			foreach ( array( 'create_conversation', 'delete_conversation', 'force_delete_conversation', 'restore_conversation', 'update_conversation_status' ) as $sync_type ) {
+				$syncs[ "$plugin $sync_type" ] = array_merge( $handler, array( $sync_type ) );
+			}
+		}
+
+		return $syncs;
+	}
+
 	public static function conversation_sync_handlers(): array {
 		return array(
 			'fluentcrm' => array( 'fluentcrm_handler', \ThriveDesk\Plugins\FluentCRM::class ),

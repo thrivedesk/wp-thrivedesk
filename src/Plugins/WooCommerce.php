@@ -210,6 +210,32 @@ final class WooCommerce extends Plugin {
 	}
 
 	/**
+	 * get_orders() stops at the ten latest, which is enough to list but not to
+	 * add up.
+	 *
+	 * @param array $orders Orders as returned by get_orders().
+	 *
+	 * @return array
+	 */
+	protected function get_orders_for_totals( array $orders ): array {
+		$accepted_orders = wc_get_orders( [
+			'customer' => $this->customer_email,
+			'status'   => array_map( 'strtolower', $this->accepted_statuses() ),
+			'limit'    => -1,
+		] );
+
+		return array_map(
+			static function ( $order ) {
+				return [
+					'amount' => (float) $order->get_total(),
+					'date'   => (string) $order->get_date_created(),
+				];
+			},
+			$accepted_orders
+		);
+	}
+
+	/**
 	 * Resolve an order by its customer-facing order number, with support for
 	 * custom order numbering plugins (WebToffee, SkyVerge Sequential Order
 	 * Numbers, Tyche Custom Order Numbers, etc).
