@@ -3,7 +3,7 @@ Contributors: thrivedesk, parvezvai
 Tags: live chat, ai chatbot, helpdesk, customer support, chatbot
 Requires at least: 4.9
 Tested up to: 7.1
-Stable tag: 2.7.2
+Stable tag: 2.7.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -190,6 +190,14 @@ Post in the [support forum](https://wordpress.org/support/plugin/thrivedesk/) fo
 6. The knowledge base editor, with categories, visibility and autosave.
 
 == Changelog ==
+
+= 2.7.3 =
+2026-12-24 - version 2.7.3
+* fix: Changing a setting no longer replaces the API key saved on this site. A browser could fill the saved WordPress password into the hidden API key field, and the next settings change stored that password as the key and disconnected the site. If your site lost its connection this way, connect it again with your API key and change your WordPress password, because the plugin sent it to ThriveDesk in place of the key.
+* fix: "Hide on these pages" for live chat now also works when the address carries tracking parameters such as utm_source or fbclid, and when WordPress is installed in a subfolder. Hidden pages whose address uses a non-Latin script have to be picked once more.
+* fix: When ThriveDesk is slow or cannot be reached, the connection status says so and the plugin tries again, where before it read as not connected. Customers keep the support portal in the meantime, instead of being told that the plan does not include it.
+* fix: "Show business hours on the portal" and the schedule chosen for it are now saved. They used to go back to off after a reload, so tick the box once more if you had turned it on.
+* dev: The build toolchain's dependencies and the release workflow's GitHub Actions have been updated. Neither changes how the plugin behaves.
 
 = 2.7.2 =
 2026-11-15 - version 2.7.2
