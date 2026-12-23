@@ -2,35 +2,35 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-23T12:21:50+00:00\n"
 "Project-Id-Version: ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System 2.7.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/thrivedesk\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T11:24:33+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: thrivedesk\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:3
 msgid "ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:5
 msgid "https://www.thrivedesk.com/?utm_source=wp-plugins&utm_campaign=plugin-uri&utm_medium=wp-dash"
 msgstr ""
 
 #. Description of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:4
 msgid "Help desk, live chat and AI chatbot for WordPress and WooCommerce. Every email, chat and support ticket in one shared inbox, with orders inside."
 msgstr ""
 
 #. Author of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:8
 #: Hooks/FluentCrmHooks.php:60
 #: src/Admin.php:199
 #: resources/js/wp-scripts/thrivedesk-autonami-tab.js:8
@@ -38,7 +38,7 @@ msgid "ThriveDesk"
 msgstr ""
 
 #. Author URI of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:9
 msgid "https://profiles.wordpress.org/thrivedesk/"
 msgstr ""
 
