@@ -52,6 +52,22 @@ class PortalAccessCacheTest extends WP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * @param array|WP_Error $response What the API call comes back with.
+	 */
+	private function stub_response( $response ): void {
+		$this->calls = 0;
+
+		add_filter(
+			'pre_http_request',
+			function () use ( $response ) {
+				++$this->calls;
+
+				return $response;
+			}
+		);
+	}
+
 	public function test_a_denied_plan_is_cached_so_the_api_is_not_re_called_every_render() {
 		$this->stub_plan_api( array( 'overview' => array( 'slug' => 'some_plan_without_the_portal' ) ) );
 
@@ -65,22 +81,59 @@ class PortalAccessCacheTest extends WP_UnitTestCase {
 		$this->assertSame( 'no', get_transient( \ThriveDesk\Services\PortalService::PORTAL_ACCESS_TRANSIENT ) );
 	}
 
-	public function test_a_failed_lookup_is_also_cached() {
-		$this->calls = 0;
-		add_filter(
-			'pre_http_request',
-			function () {
-				++$this->calls;
-				return new WP_Error( 'http_request_failed', 'Could not resolve host' );
-			}
-		);
+	/**
+	 * @dataProvider lookups_that_got_no_answer
+	 */
+	public function test_a_lookup_that_got_no_answer_is_not_read_as_a_missing_plan( $response ) {
+		$this->stub_response( $response );
 
 		$service = new \ThriveDesk\Services\PortalService();
 
-		$this->assertFalse( $service->has_portal_access() );
-		$this->assertFalse( $service->has_portal_access() );
+		$this->assertTrue( $service->has_portal_access() );
+		$this->assertTrue( $service->has_portal_access() );
 
 		$this->assertSame( 1, $this->calls, 'an API failure must not re-fetch on the next render' );
+		$this->assertLessThanOrEqual(
+			time() + \ThriveDesk\Services\PortalService::ACCESS_TTL_UNCONFIRMED,
+			(int) get_option( '_transient_timeout_' . \ThriveDesk\Services\PortalService::PORTAL_ACCESS_TRANSIENT ),
+			'an unconfirmed answer must be checked again soon'
+		);
+	}
+
+	public function lookups_that_got_no_answer(): array {
+		return array(
+			'timeout'     => array( new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ) ),
+			'bad gateway' => array(
+				array(
+					'response' => array( 'code' => 502 ),
+					'body'     => '',
+				),
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider refusals
+	 */
+	public function test_a_refused_lookup_still_denies( int $code ) {
+		$this->stub_response(
+			array(
+				'response' => array( 'code' => $code ),
+				'body'     => wp_json_encode( array( 'message' => 'No.' ) ),
+			)
+		);
+
+		$this->assertFalse( ( new \ThriveDesk\Services\PortalService() )->has_portal_access() );
+		$this->assertSame( 'no', get_transient( \ThriveDesk\Services\PortalService::PORTAL_ACCESS_TRANSIENT ) );
+	}
+
+	public function refusals(): array {
+		return array(
+			'unauthenticated'  => array( 401 ),
+			'payment required' => array( 402 ),
+			'forbidden'        => array( 403 ),
+			'not found'        => array( 404 ),
+		);
 	}
 
 	public function test_a_granted_plan_is_cached_as_the_yes_sentinel() {

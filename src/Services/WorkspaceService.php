@@ -43,6 +43,9 @@ class WorkspaceService {
 	 */
 	const PROBE_TIMEOUT = 3;
 
+	/** The same probe from cron, where nobody is waiting on it. */
+	const REFRESH_TIMEOUT = 15;
+
 	/**
 	 * The endpoints worth reporting on, in the order they are shown.
 	 *
@@ -73,10 +76,10 @@ class WorkspaceService {
 			return self::store( self::build() );
 		}
 
-		if ( time() - (int) ( $stored['checked_at'] ?? 0 ) > self::SUMMARY_TTL ) {
-			// Stale, not useless. Hand back what we have and let cron replace
-			// it, rather than making whoever loaded this page wait for five
-			// round trips to ThriveDesk.
+		if ( time() - (int) ( $stored['checked_at'] ?? 0 ) > self::SUMMARY_TTL || ! self::answered( $stored ) ) {
+			// Stale or incomplete, not useless. Hand back what we have and let
+			// cron replace it, rather than making whoever loaded this page wait
+			// for five round trips to ThriveDesk.
 			self::schedule_refresh();
 		}
 
@@ -87,7 +90,31 @@ class WorkspaceService {
 	 * Refresh now, in the background. Bound to the cron hook.
 	 */
 	public static function refresh(): void {
-		self::store( self::build() );
+		$summary = self::build( self::REFRESH_TIMEOUT );
+
+		if ( ! $summary['connected'] && ! self::answered( $summary ) && is_array( get_option( self::SUMMARY_OPTION ) ) ) {
+			return;
+		}
+
+		self::store( $summary );
+	}
+
+	/**
+	 * Did ThriveDesk answer every probe in this summary?
+	 *
+	 * A refusal is an answer. A timeout or a 5xx is not: it says nothing about
+	 * what the key can do, so it must not read as a broken connection.
+	 *
+	 * @param array $summary A summary as build() returns it.
+	 */
+	public static function answered( array $summary ): bool {
+		foreach ( $summary['api'] as $capability ) {
+			if ( 0 === $capability['status'] || $capability['status'] >= 500 ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -116,9 +143,11 @@ class WorkspaceService {
 	}
 
 	/**
+	 * @param int $timeout Seconds each probe may take.
+	 *
 	 * @return array
 	 */
-	private static function build(): array {
+	private static function build( int $timeout = self::PROBE_TIMEOUT ): array {
 		$api_key = get_option( 'td_helpdesk_settings' )['td_helpdesk_api_key'] ?? '';
 
 		$summary = [
@@ -133,7 +162,7 @@ class WorkspaceService {
 			return $summary;
 		}
 
-		$account = self::probe( $api_key, self::CAPABILITIES['account'] );
+		$account = self::probe( $api_key, self::CAPABILITIES['account'], $timeout );
 
 		$summary['api']['account'] = self::capability( $account );
 		$summary['connected']      = $summary['api']['account']['ok'];
@@ -149,7 +178,7 @@ class WorkspaceService {
 				continue;
 			}
 
-			$response = self::probe( $api_key, $path );
+			$response = self::probe( $api_key, $path, $timeout );
 
 			$summary['api'][ $name ] = self::capability( $response );
 
@@ -226,10 +255,11 @@ class WorkspaceService {
 	 *
 	 * @param string $api_key Bearer token.
 	 * @param string $path    Path under the API root.
+	 * @param int    $timeout Seconds before giving up.
 	 *
 	 * @return array{status:int, body:mixed}
 	 */
-	private static function probe( string $api_key, string $path ): array {
+	private static function probe( string $api_key, string $path, int $timeout ): array {
 		$response = wp_remote_get(
 			THRIVEDESK_API_URL . $path,
 			[
@@ -237,7 +267,7 @@ class WorkspaceService {
 					'Authorization' => 'Bearer ' . $api_key,
 					'Accept'        => 'application/json',
 				],
-				'timeout' => self::PROBE_TIMEOUT,
+				'timeout' => $timeout,
 			]
 		);
 

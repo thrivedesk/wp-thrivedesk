@@ -17,7 +17,7 @@ $td_summary   = $td_connected
 	: [ 'connected' => false, 'workspace' => [ 'name' => '' ], 'plan' => null, 'api' => [] ];
 
 /*
- * Three states, not two. "Connected" is not the same as "connected but the key
+ * Not just on or off. "Connected" is not the same as "connected but the key
  * cannot read half the API" - the second used to render as empty lists with no
  * explanation, which is what the API access rows exist to make visible.
  */
@@ -27,7 +27,9 @@ $td_reachable = array_filter( $td_summary['api'], static function ( $capability 
 
 $td_degraded = $td_summary['connected'] && count( $td_reachable ) < count( $td_summary['api'] );
 
-if ( ! $td_summary['connected'] ) {
+if ( ! $td_summary['connected'] && ! \ThriveDesk\Services\WorkspaceService::answered( $td_summary ) ) {
+	$td_status = [ 'label' => __( 'ThriveDesk could not be reached', 'thrivedesk' ), 'dot' => 'bg-amber-500', 'text' => 'text-amber-600' ];
+} elseif ( ! $td_summary['connected'] ) {
 	$td_status = [ 'label' => __( 'Not connected', 'thrivedesk' ), 'dot' => 'bg-rose-500', 'text' => 'text-rose-600' ];
 } elseif ( $td_degraded ) {
 	$td_status = [ 'label' => __( 'Connected, with limits', 'thrivedesk' ), 'dot' => 'bg-amber-500', 'text' => 'text-amber-600' ];

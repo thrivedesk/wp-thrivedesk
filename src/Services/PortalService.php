@@ -15,12 +15,13 @@ class PortalService {
 	public const PORTAL_ACCESS_TRANSIENT = 'thrivedesk_portal_access';
 
 	/**
-	 * How long a cached answer lives. A "no" expires sooner so an upgrade, or
-	 * a plan lookup that failed for transient reasons, isn't locked out for
-	 * the whole positive window.
+	 * How long a cached answer lives. A "no" expires sooner so an upgrade isn't
+	 * locked out for the whole positive window, and so does a "yes" given only
+	 * because the plan lookup got no answer.
 	 */
-	public const ACCESS_TTL_GRANTED = 6 * HOUR_IN_SECONDS;
-	public const ACCESS_TTL_DENIED  = 5 * MINUTE_IN_SECONDS;
+	public const ACCESS_TTL_GRANTED     = 6 * HOUR_IN_SECONDS;
+	public const ACCESS_TTL_DENIED      = 5 * MINUTE_IN_SECONDS;
+	public const ACCESS_TTL_UNCONFIRMED = 5 * MINUTE_IN_SECONDS;
 
 	/**
 	 * Timeout for the plan lookup when it happens inside a page render. The
@@ -95,17 +96,13 @@ class PortalService {
 			die();
 		}
 
-		$plan = $this->get_plan( $apiKey );
-
-		if ( $this->plan_grants_access( $plan ) ) {
-			self::cache_access( true );
+		if ( $this->resolve_access( $this->get_plan( $apiKey ) ) ) {
 			echo wp_json_encode( [
 				'code' => 200,
 				'status' => 'success',
 				'data' => true
 			] );
 		} else {
-			self::cache_access( false );
 			echo wp_json_encode( [
 				'code' => 422,
 				'status' => 'error',
@@ -139,6 +136,37 @@ class PortalService {
 		return is_array( $plan )
 			&& isset( $plan['overview']['slug'] )
 			&& $this->is_portal_plan( (string) $plan['overview']['slug'] );
+	}
+
+	/**
+	 * Decide portal access from a plan lookup, and cache the decision.
+	 *
+	 * Only an answer from ThriveDesk can deny the portal. A timeout or a 5xx
+	 * says nothing about the plan, and reading it as a "no" told the customers
+	 * of a paying store that its subscription did not cover this.
+	 *
+	 * @param mixed $plan Decoded plan response, or the error in its place.
+	 */
+	private function resolve_access( $plan ): bool {
+		if ( $this->is_unanswered( $plan ) ) {
+			self::cache_access( true, self::ACCESS_TTL_UNCONFIRMED );
+
+			return true;
+		}
+
+		$has_access = $this->plan_grants_access( $plan );
+
+		self::cache_access( $has_access, $has_access ? self::ACCESS_TTL_GRANTED : self::ACCESS_TTL_DENIED );
+
+		return $has_access;
+	}
+
+	/**
+	 * @param mixed $plan Decoded plan response, or the error in its place.
+	 */
+	private function is_unanswered( $plan ): bool {
+		return ! empty( $plan['wp_error'] )
+			&& ( 'network' === $plan['error_type'] || ( $plan['status'] ?? 0 ) >= 500 );
 	}
 
 	/**
@@ -187,12 +215,8 @@ class PortalService {
 		return null;
 	}
 
-	private static function cache_access( bool $has_access ): void {
-		set_transient(
-			self::PORTAL_ACCESS_TRANSIENT,
-			$has_access ? 'yes' : 'no',
-			$has_access ? self::ACCESS_TTL_GRANTED : self::ACCESS_TTL_DENIED
-		);
+	private static function cache_access( bool $has_access, int $ttl ): void {
+		set_transient( self::PORTAL_ACCESS_TRANSIENT, $has_access ? 'yes' : 'no', $ttl );
 	}
 
 	/**
@@ -210,10 +234,6 @@ class PortalService {
 			return $cached;
 		}
 
-		$has_access = $this->plan_grants_access( $this->get_plan( '', self::RENDER_TIMEOUT ) );
-
-		self::cache_access( $has_access );
-
-		return $has_access;
+		return $this->resolve_access( $this->get_plan( '', self::RENDER_TIMEOUT ) );
 	}
 }
