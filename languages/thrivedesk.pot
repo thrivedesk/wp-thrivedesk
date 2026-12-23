@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T12:21:50+00:00\n"
+"POT-Creation-Date: 2026-12-23T13:45:37+00:00\n"
 "Project-Id-Version: ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System 2.7.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/thrivedesk\n"
 "X-Domain: thrivedesk\n"
@@ -532,7 +532,7 @@ msgid "Portal serves your inboxes and knowledge base on your own site, so it has
 msgstr ""
 
 #: includes/views/partials/settings.php:274
-#: resources/js/admin.js:1668
+#: resources/js/admin.js:1677
 msgid "All inboxes"
 msgstr ""
 
@@ -1043,32 +1043,32 @@ msgstr ""
 msgid "Something went wrong: %s"
 msgstr ""
 
-#: src/Conversations/Conversation.php:421
+#: src/Conversations/Conversation.php:423
 msgid "Settings saved successfully"
 msgstr ""
 
-#: src/Conversations/Conversation.php:425
+#: src/Conversations/Conversation.php:427
 #: resources/js/admin.js:1173
-#: resources/js/admin.js:1491
-#: resources/js/admin.js:1505
-#: resources/js/admin.js:1544
-#: resources/js/admin.js:1625
-#: resources/js/admin.js:1686
-#: resources/js/admin.js:1731
+#: resources/js/admin.js:1500
+#: resources/js/admin.js:1514
+#: resources/js/admin.js:1553
+#: resources/js/admin.js:1634
+#: resources/js/admin.js:1695
+#: resources/js/admin.js:1740
 msgid "Something went wrong"
 msgstr ""
 
 #. translators: 1: opening link tag to the login screen, 2: closing link tag.
-#: src/Conversations/Conversation.php:535
+#: src/Conversations/Conversation.php:537
 #, php-format
 msgid "You must be logged in to view the ticket or conversation. %1$sLog in%2$s to continue."
 msgstr ""
 
-#: src/Conversations/Conversation.php:741
+#: src/Conversations/Conversation.php:743
 msgid "Reply text can not be empty."
 msgstr ""
 
-#: src/Conversations/Conversation.php:760
+#: src/Conversations/Conversation.php:762
 msgid "Your reply could not be sent. Please try again."
 msgstr ""
 
@@ -1192,21 +1192,21 @@ msgstr ""
 #: resources/js/admin.js:1155
 #: resources/js/admin.js:1163
 #: resources/js/admin.js:1172
-#: resources/js/admin.js:1405
-#: resources/js/admin.js:1483
-#: resources/js/admin.js:1490
-#: resources/js/admin.js:1504
-#: resources/js/admin.js:1517
+#: resources/js/admin.js:1414
+#: resources/js/admin.js:1492
+#: resources/js/admin.js:1499
+#: resources/js/admin.js:1513
 #: resources/js/admin.js:1526
 #: resources/js/admin.js:1535
-#: resources/js/admin.js:1543
-#: resources/js/admin.js:1592
-#: resources/js/admin.js:1599
-#: resources/js/admin.js:1624
-#: resources/js/admin.js:1648
-#: resources/js/admin.js:1655
-#: resources/js/admin.js:1696
-#: resources/js/admin.js:1730
+#: resources/js/admin.js:1544
+#: resources/js/admin.js:1552
+#: resources/js/admin.js:1601
+#: resources/js/admin.js:1608
+#: resources/js/admin.js:1633
+#: resources/js/admin.js:1657
+#: resources/js/admin.js:1664
+#: resources/js/admin.js:1705
+#: resources/js/admin.js:1739
 msgid "Error"
 msgstr ""
 
@@ -1228,88 +1228,88 @@ msgstr ""
 msgid "Failed to save helpdesk form: %s"
 msgstr ""
 
-#: resources/js/admin.js:1318
+#: resources/js/admin.js:1327
 msgid "Saving..."
 msgstr ""
 
-#: resources/js/admin.js:1328
 #: resources/js/admin.js:1337
+#: resources/js/admin.js:1346
 msgid "Changes saved"
 msgstr ""
 
-#: resources/js/admin.js:1339
+#: resources/js/admin.js:1348
 msgid "Portal cache cleared."
 msgstr ""
 
-#: resources/js/admin.js:1340
+#: resources/js/admin.js:1349
 msgid "The portal cache could not be cleared."
 msgstr ""
 
-#: resources/js/admin.js:1352
-#: resources/js/admin.js:1360
+#: resources/js/admin.js:1361
+#: resources/js/admin.js:1369
 msgid "Could not save"
 msgstr ""
 
-#: resources/js/admin.js:1361
-#: resources/js/admin.js:1754
+#: resources/js/admin.js:1370
+#: resources/js/admin.js:1763
 msgid "Check your connection and try again."
 msgstr ""
 
-#: resources/js/admin.js:1406
+#: resources/js/admin.js:1415
 msgid "API Key is required"
 msgstr ""
 
-#: resources/js/admin.js:1451
+#: resources/js/admin.js:1460
 msgid "Verified"
 msgstr ""
 
-#: resources/js/admin.js:1459
+#: resources/js/admin.js:1468
 msgid "Success"
 msgstr ""
 
-#: resources/js/admin.js:1484
+#: resources/js/admin.js:1493
 msgid "Form submition failed"
 msgstr ""
 
-#: resources/js/admin.js:1527
-#: resources/js/admin.js:1593
-#: resources/js/admin.js:1649
+#: resources/js/admin.js:1536
+#: resources/js/admin.js:1602
+#: resources/js/admin.js:1658
 msgid "Invalid API Key"
 msgstr ""
 
-#: resources/js/admin.js:1536
-#: resources/js/admin.js:1600
-#: resources/js/admin.js:1656
+#: resources/js/admin.js:1545
+#: resources/js/admin.js:1609
+#: resources/js/admin.js:1665
 msgid "Server Error"
 msgstr ""
 
-#: resources/js/admin.js:1609
+#: resources/js/admin.js:1618
 msgid "Select Assistant"
 msgstr ""
 
-#: resources/js/admin.js:1614
+#: resources/js/admin.js:1623
 msgid "No Assistant Found"
 msgstr ""
 
-#: resources/js/admin.js:1679
+#: resources/js/admin.js:1688
 msgid "No Inbox Found"
 msgstr ""
 
-#: resources/js/admin.js:1688
+#: resources/js/admin.js:1697
 msgid "Request timed out. Please try again."
 msgstr ""
 
 #. translators: %s: error message
-#: resources/js/admin.js:1691
+#: resources/js/admin.js:1700
 #, js-format
 msgid "Error: %s"
 msgstr ""
 
-#: resources/js/admin.js:1750
+#: resources/js/admin.js:1759
 msgid "Portal cache cleared"
 msgstr ""
 
-#: resources/js/admin.js:1753
+#: resources/js/admin.js:1762
 msgid "Could not clear the cache"
 msgstr ""
 

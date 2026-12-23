@@ -1193,6 +1193,7 @@ jQuery(document).ready(($) => {
 		// the array this wants, so there is nothing to map.
 		let td_helpdesk_post_types = $('#td_helpdesk_post_types').val() || [];
 		let td_helpdesk_search_required = $('#td_helpdesk_search_required').is(':checked') ? 1 : 0;
+		let td_helpdesk_business_hours = $('#td_helpdesk_business_hours').is(':checked') ? 1 : 0;
 
 		let td_helpdesk_post_sync = $('.td_helpdesk_post_sync:checked')
 			.map((i, item) => item.value)
@@ -1211,10 +1212,18 @@ jQuery(document).ready(($) => {
 			td_knowledgebase_slug: td_knowledgebase_slug,
 			td_helpdesk_post_types: td_helpdesk_post_types,
 			td_helpdesk_search_required: td_helpdesk_search_required,
+			td_helpdesk_business_hours: td_helpdesk_business_hours,
 			td_helpdesk_post_sync: td_helpdesk_post_sync,
 			td_user_account_pages: td_user_account_pages,
 			td_assistant_route_list: td_assistant_route_list
 		};
+
+		// Only drawn when there are schedules to choose between. jQuery posts an
+		// undefined value as '', which would wipe the stored choice.
+		const $hoursProfile = $('#td_helpdesk_business_hours_profile');
+		if ($hoursProfile.length) {
+			data.td_helpdesk_business_hours_profile = $hoursProfile.val();
+		}
 
 		// Returning the AJAX call as a Promise
 		return await jQuery.post(thrivedesk.ajax_url, {

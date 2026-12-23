@@ -226,6 +226,21 @@ class BusinessHoursScreenTest extends TD_Ajax_TestCase {
 		$this->assertSame( 'us', $saved['td_helpdesk_business_hours_profile'] );
 	}
 
+	public function test_a_save_without_the_picker_keeps_the_chosen_schedule() {
+		// The picker is not drawn while the schedules cannot be fetched, and
+		// any other setting can still be changed in the meantime.
+		$this->save(
+			array(
+				'td_helpdesk_business_hours'         => '1',
+				'td_helpdesk_business_hours_profile' => 'us',
+			)
+		);
+
+		$saved = $this->save( array( 'td_helpdesk_business_hours' => '1' ) );
+
+		$this->assertSame( 'us', $saved['td_helpdesk_business_hours_profile'] );
+	}
+
 	public function test_no_chosen_schedule_stores_an_empty_string_meaning_whichever_is_first() {
 		$saved = $this->save( array( 'td_helpdesk_business_hours' => '1' ) );
 
