@@ -389,8 +389,10 @@ class Conversation
                 'td_helpdesk_business_hours'            => empty($data['td_helpdesk_business_hours']) ? 0 : 1,
                 // Empty means "whichever is first", which is what every
                 // single-schedule workspace stores - the select only renders
-                // when there is more than one to choose between.
-                'td_helpdesk_business_hours_profile'    => $data['td_helpdesk_business_hours_profile'] ?? '',
+                // when there is more than one to choose between. Kept when it is
+                // not posted: the select is also missing while the schedules
+                // cannot be fetched.
+                'td_helpdesk_business_hours_profile'    => $data['td_helpdesk_business_hours_profile'] ?? ( $existing_settings['td_helpdesk_business_hours_profile'] ?? '' ),
                 'td_helpdesk_post_sync'                 => $data['td_helpdesk_post_sync'] ?? [],
                 'td_user_account_pages'                 => $data['td_user_account_pages'] ?? [],
                 'td_assistant_route_list'               => $data['td_assistant_route_list'] ?? [],

@@ -36,6 +36,8 @@ class SettingsFieldContractTest extends WP_UnitTestCase {
 
 	];
 
+	private const ADMIN_JS = THRIVEDESK_DIR . '/resources/js/admin.js';
+
 	public function set_up() {
 		parent::set_up();
 
@@ -98,6 +100,30 @@ class SettingsFieldContractTest extends WP_UnitTestCase {
 				$marker,
 				$html,
 				"$selector is autosaved by admin.js but no longer renders"
+			);
+		}
+	}
+
+	/**
+	 * The other half of the agreement. A field that triggers a save but is not
+	 * read by it gets "Changes saved" on screen and its default in the database.
+	 */
+	public function test_every_field_that_triggers_a_save_is_read_by_it() {
+		$js = (string) file_get_contents( self::ADMIN_JS );
+
+		$this->assertSame( 1, preg_match( '/const TD_PORTAL_FIELDS = \[(.*?)\]/s', $js, $portal ) );
+		$this->assertSame( 1, preg_match( '/const TD_AUTOSAVE_FIELDS = \[(.*?)\]/s', $js, $autosave ) );
+		$this->assertSame( 1, preg_match( '/async function handleThriveDeskMainForm\(\) \{(.*?)\n\t\}/s', $js, $save ) );
+
+		preg_match_all( "/'([#.][^']+)'/", $portal[1] . $autosave[1], $selectors );
+
+		$this->assertContains( '#td-assistants', $selectors[1] );
+
+		foreach ( $selectors[1] as $selector ) {
+			$this->assertMatchesRegularExpression(
+				'/' . preg_quote( $selector, '/' ) . "[:']/",
+				$save[1],
+				"changing $selector starts a save that never reads it"
 			);
 		}
 	}

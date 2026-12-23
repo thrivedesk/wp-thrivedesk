@@ -45,6 +45,25 @@ test('saves the selected assistant automatically and reads it back', async ({ pa
 	await expect(page.locator('#td-assistants')).toHaveValue(original);
 });
 
+test('saves the business hours setting automatically and reads it back', async ({ page }) => {
+	await gotoSettings(page, 'portal');
+
+	const hours = page.locator('#td_helpdesk_business_hours');
+
+	test.skip(await hours.isDisabled(), 'needs a workspace with business hours');
+
+	const original = await hours.isChecked();
+
+	for (const ticked of [!original, original]) {
+		await hours.setChecked(ticked);
+		await expect(savedToast(page)).toBeVisible({ timeout: 15_000 });
+		await expect(savedToast(page)).toBeHidden({ timeout: 15_000 });
+
+		await gotoSettings(page, 'portal');
+		await expect(hours).toBeChecked({ checked: ticked });
+	}
+});
+
 /**
  * The debounce exists so that ticking several boxes is one request. If it ever
  * regresses to one save per change, the later responses can land out of order
