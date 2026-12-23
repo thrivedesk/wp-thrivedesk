@@ -159,6 +159,44 @@ class BusinessHoursTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->calls );
 	}
 
+	/**
+	 * Hours that were really there stayed off the portal for six hours after a
+	 * single slow answer.
+	 *
+	 * @dataProvider unanswered_lookups
+	 *
+	 * @param array|WP_Error $response What the HTTP layer answers with.
+	 */
+	public function test_a_failed_lookup_is_only_remembered_for_a_few_minutes( $response ) {
+		$this->connect();
+		add_filter( 'pre_http_request', static fn() => $response );
+
+		BusinessHoursService::profiles();
+
+		$this->assertLessThanOrEqual( 5 * MINUTE_IN_SECONDS, $this->remembered_for() );
+	}
+
+	public function unanswered_lookups(): array {
+		return array(
+			'timeout'            => array( new WP_Error( 'http_request_failed', 'down' ) ),
+			'server error'       => array( array( 'response' => array( 'code' => 500 ), 'body' => '{}' ) ),
+			'not what was asked' => array( array( 'response' => array( 'code' => 200 ), 'body' => '<html></html>' ) ),
+		);
+	}
+
+	public function test_an_answer_is_remembered_for_hours_even_when_it_is_empty() {
+		$this->connect();
+		$this->stub_api( array() );
+
+		BusinessHoursService::profiles();
+
+		$this->assertGreaterThan( 5 * HOUR_IN_SECONDS, $this->remembered_for() );
+	}
+
+	private function remembered_for(): int {
+		return (int) get_option( '_transient_timeout_' . BusinessHoursService::PROFILES_TRANSIENT ) - time();
+	}
+
 	public function test_the_lookup_uses_the_short_render_timeout() {
 		// The portal shortcode blocks on this. TDApiService's 90 second default
 		// would hold a PHP worker for a minute and a half per render.

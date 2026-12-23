@@ -153,4 +153,15 @@ class ReloadTicketsCacheScopeTest extends TD_Ajax_TestCase {
 		$this->assertFalse( $body['success'] ?? null );
 		$this->assertSame( 'Failed to reload tickets', $body['data']['message'] ?? null );
 	}
+
+	public function test_a_list_thrivedesk_could_not_give_is_not_reported_as_reloaded() {
+		$this->login_subscriber( 'me@example.com' );
+
+		add_filter( 'pre_http_request', static fn() => new WP_Error( 'http_request_failed', 'cURL error 28 for api.example' ), 11 );
+
+		$body = $this->reload();
+
+		$this->assertFalse( $body['success'] ?? null );
+		$this->assertSame( [ 'message' => 'Failed to reload tickets' ], $body['data'] ?? null, 'the cause is for the log, not the customer' );
+	}
 }

@@ -115,7 +115,8 @@ class TDApiService {
             // Check the response code
             $body               = wp_remote_retrieve_body($response);
 
-            if ( 200 === $response_code ) {
+            // Any 2xx: a reply comes back as 201 Created.
+            if ( $response_code >= 200 && $response_code < 300 ) {
                 $decoded = json_decode($body, true);
 
                 // Every caller indexes what comes back, so a body that isn't

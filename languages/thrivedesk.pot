@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T13:45:37+00:00\n"
+"POT-Creation-Date: 2026-12-23T22:15:01+00:00\n"
 "Project-Id-Version: ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System 2.7.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/thrivedesk\n"
 "X-Domain: thrivedesk\n"
@@ -187,17 +187,17 @@ msgstr ""
 
 #: includes/helper.php:519
 #: includes/views/partials/settings.php:378
-#: includes/views/shortcode/conversations.php:160
+#: includes/views/shortcode/conversations.php:161
 msgid "Active"
 msgstr ""
 
 #: includes/helper.php:521
-#: includes/views/shortcode/conversations.php:164
+#: includes/views/shortcode/conversations.php:165
 msgid "Pending"
 msgstr ""
 
 #: includes/helper.php:523
-#: includes/views/shortcode/conversations.php:168
+#: includes/views/shortcode/conversations.php:169
 #: resources/js/conversation.js:771
 msgid "Closed"
 msgstr ""
@@ -225,7 +225,7 @@ msgstr ""
 #: src/Assistants/Assistant.php:28
 #: src/Conversations/Conversation.php:82
 #: src/Conversations/Conversation.php:118
-#: src/Conversations/Conversation.php:216
+#: src/Conversations/Conversation.php:220
 #: src/Inboxes/Inbox.php:27
 #: src/Services/PortalService.php:73
 msgid "Unauthorized"
@@ -847,7 +847,7 @@ msgid "Send reply"
 msgstr ""
 
 #: includes/views/shortcode/conversation-details.php:213
-#: includes/views/shortcode/conversations.php:53
+#: includes/views/shortcode/conversations.php:54
 msgid "Your subscription plan does not support the WP Portal feature. Please contact ThriveDesk for more information."
 msgstr ""
 
@@ -863,95 +863,103 @@ msgstr ""
 msgid "Unable to load conversation. Please try again later."
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:30
+#: includes/views/shortcode/conversations.php:31
 #: includes/views/shortcode/modal.php:132
 msgid "No ticket page is selected. Set one in ThriveDesk settings to enable creating new tickets."
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:31
+#: includes/views/shortcode/conversations.php:32
 #: includes/views/shortcode/modal.php:133
 msgid "Open the new ticket form"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:33
+#: includes/views/shortcode/conversations.php:34
 msgid "New ticket (not configured)"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:34
-#: includes/views/shortcode/conversations.php:233
-#: includes/views/shortcode/conversations.php:241
+#: includes/views/shortcode/conversations.php:35
+#: includes/views/shortcode/conversations.php:245
+#: includes/views/shortcode/conversations.php:253
 msgid "New ticket"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:113
+#: includes/views/shortcode/conversations.php:114
 msgid "Search tickets…"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:114
+#: includes/views/shortcode/conversations.php:115
 #: includes/views/shortcode/modal.php:41
 msgid "Clear search"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:122
+#: includes/views/shortcode/conversations.php:123
 msgid "Reload tickets"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:129
+#: includes/views/shortcode/conversations.php:130
 msgid "Reload"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:154
+#: includes/views/shortcode/conversations.php:155
 msgid "Filter by status"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:156
+#: includes/views/shortcode/conversations.php:157
 msgid "All"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:223
+#: includes/views/shortcode/conversations.php:225
+msgid "Your tickets could not be loaded"
+msgstr ""
+
+#: includes/views/shortcode/conversations.php:226
+msgid "Please try again in a few minutes."
+msgstr ""
+
+#: includes/views/shortcode/conversations.php:235
 msgid "No tickets yet"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:224
+#: includes/views/shortcode/conversations.php:236
 msgid "Open a new ticket to start a conversation with the team. We typically reply within a few hours during business days."
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:254
-#: includes/views/shortcode/conversations.php:278
+#: includes/views/shortcode/conversations.php:266
+#: includes/views/shortcode/conversations.php:290
 #: resources/js/wp-scripts/ThriveDeskConversationData.js:33
 msgid "Status"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:255
-#: includes/views/shortcode/conversations.php:283
+#: includes/views/shortcode/conversations.php:267
+#: includes/views/shortcode/conversations.php:295
 msgid "Subject"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:256
-#: includes/views/shortcode/conversations.php:294
+#: includes/views/shortcode/conversations.php:268
+#: includes/views/shortcode/conversations.php:306
 msgid "Last update"
 msgstr ""
 
 #. translators: 1: ticket subject, 2: ticket ID
-#: includes/views/shortcode/conversations.php:275
+#: includes/views/shortcode/conversations.php:287
 #, php-format
 msgid "Open ticket %2$s: %1$s"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:310
+#: includes/views/shortcode/conversations.php:322
 #: includes/views/shortcode/modal.php:91
 msgid "No matches"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:311
+#: includes/views/shortcode/conversations.php:323
 msgid "No tickets match your search. Try a different term or clear the search to see all tickets."
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:324
+#: includes/views/shortcode/conversations.php:336
 msgid "Powered by"
 msgstr ""
 
-#: includes/views/shortcode/conversations.php:329
+#: includes/views/shortcode/conversations.php:341
 msgid "Page navigation"
 msgstr ""
 
@@ -1029,25 +1037,26 @@ msgid "Please wait a moment before reloading again."
 msgstr ""
 
 #: src/Conversations/Conversation.php:143
-msgid "Tickets reloaded successfully"
-msgstr ""
-
-#: src/Conversations/Conversation.php:148
+#: src/Conversations/Conversation.php:152
 #: resources/js/conversation.js:63
 msgid "Failed to reload tickets"
 msgstr ""
 
+#: src/Conversations/Conversation.php:147
+msgid "Tickets reloaded successfully"
+msgstr ""
+
 #. translators: %s: the reason the request failed, as reported by ThriveDesk.
-#: src/Conversations/Conversation.php:285
+#: src/Conversations/Conversation.php:289
 #, php-format
 msgid "Something went wrong: %s"
 msgstr ""
 
-#: src/Conversations/Conversation.php:423
+#: src/Conversations/Conversation.php:450
 msgid "Settings saved successfully"
 msgstr ""
 
-#: src/Conversations/Conversation.php:427
+#: src/Conversations/Conversation.php:454
 #: resources/js/admin.js:1173
 #: resources/js/admin.js:1500
 #: resources/js/admin.js:1514
@@ -1059,16 +1068,16 @@ msgid "Something went wrong"
 msgstr ""
 
 #. translators: 1: opening link tag to the login screen, 2: closing link tag.
-#: src/Conversations/Conversation.php:537
+#: src/Conversations/Conversation.php:564
 #, php-format
 msgid "You must be logged in to view the ticket or conversation. %1$sLog in%2$s to continue."
 msgstr ""
 
-#: src/Conversations/Conversation.php:743
+#: src/Conversations/Conversation.php:775
 msgid "Reply text can not be empty."
 msgstr ""
 
-#: src/Conversations/Conversation.php:762
+#: src/Conversations/Conversation.php:794
 msgid "Your reply could not be sent. Please try again."
 msgstr ""
 

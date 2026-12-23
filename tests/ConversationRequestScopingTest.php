@@ -14,10 +14,14 @@ class ConversationRequestScopingTest extends TD_Ajax_TestCase {
 	/** @var string[] Outbound request URLs captured during the test. */
 	private $requests = [];
 
+	/** @var int Status ThriveDesk answers with. */
+	private $status = 200;
+
 	public function set_up() {
 		parent::set_up();
 
 		$this->requests = [];
+		$this->status   = 200;
 
 		add_filter(
 			'pre_http_request',
@@ -25,7 +29,7 @@ class ConversationRequestScopingTest extends TD_Ajax_TestCase {
 				$this->requests[] = $url;
 
 				return [
-					'response' => [ 'code' => 200 ],
+					'response' => [ 'code' => $this->status ],
 					'body'     => wp_json_encode(
 						[
 							'data' => [ [ 'id' => 'abc' ] ],
@@ -108,6 +112,41 @@ class ConversationRequestScopingTest extends TD_Ajax_TestCase {
 		);
 
 		$this->assertSame( [], $this->requests, 'an unusable id must not reach the API' );
+	}
+
+	/**
+	 * @dataProvider reply_statuses
+	 */
+	public function test_the_customer_is_told_what_became_of_their_reply( int $status, string $expected ) {
+		$this->login_subscriber( 'me@example.com' );
+		$this->status = $status;
+
+		$body = $this->capture_json(
+			function () {
+				$_POST    = [
+					'data' => [
+						'nonce'           => wp_create_nonce( 'td-reply-conversation-action' ),
+						'conversation_id' => 'abc-123',
+						'reply_text'      => 'hello',
+					],
+				];
+				$_REQUEST = $_POST;
+
+				\ThriveDesk\Conversations\Conversation::instance()->td_send_reply();
+			}
+		);
+
+		$this->assertCount( 1, $this->requests );
+		$this->assertSame( $expected, $body['status'] ?? null );
+	}
+
+	public function reply_statuses(): array {
+		return [
+			'created, what ThriveDesk answers a reply with' => [ 201, 'success' ],
+			'redirect'     => [ 302, 'error' ],
+			'refused'      => [ 422, 'error' ],
+			'server error' => [ 500, 'error' ],
+		];
 	}
 
 	public function test_reply_still_sends_a_well_formed_conversation_id() {
