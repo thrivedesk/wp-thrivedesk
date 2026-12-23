@@ -165,12 +165,15 @@ final class EDD extends Plugin {
 	 *
 	 */
 	private function get_order_items($order): array {
-		return array_map(function ($download) use ($order) {
+		$ordered_names = array_column($order->cart_details ?? [], 'name', 'id');
+
+		return array_map(function ($download) use ($order, $ordered_names) {
 			$edd_download = edd_get_download($download['id']);
 			$option_name  = edd_get_price_option_name($download['id'], $download['options']['price_id']);
 
 			$download_item = [
-				'title'       => $edd_download->get_name(),
+				// A product deleted since is still on the order by name.
+				'title'       => $edd_download ? $edd_download->get_name() : ($ordered_names[$download['id']] ?? ''),
 				'option_name' => $option_name ?? '',
 			];
 

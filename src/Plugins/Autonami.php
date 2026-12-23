@@ -280,7 +280,7 @@ final class Autonami extends Plugin {
 		}
 
 		!empty($first_name) && $contact->set_f_name($first_name);
-		!empty($last_name) && $contact->set_f_name($last_name);
+		!empty($last_name) && $contact->set_l_name($last_name);
 
 		$contact->save();
 
