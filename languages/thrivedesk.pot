@@ -2,35 +2,35 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-23T12:21:50+00:00\n"
 "Project-Id-Version: ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System 2.7.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/thrivedesk\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-07T09:51:19+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: thrivedesk\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:3
 msgid "ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:5
 msgid "https://www.thrivedesk.com/?utm_source=wp-plugins&utm_campaign=plugin-uri&utm_medium=wp-dash"
 msgstr ""
 
 #. Description of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:4
 msgid "Help desk, live chat and AI chatbot for WordPress and WooCommerce. Every email, chat and support ticket in one shared inbox, with orders inside."
 msgstr ""
 
 #. Author of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:8
 #: Hooks/FluentCrmHooks.php:60
 #: src/Admin.php:199
 #: resources/js/wp-scripts/thrivedesk-autonami-tab.js:8
@@ -38,7 +38,7 @@ msgid "ThriveDesk"
 msgstr ""
 
 #. Author URI of the plugin
-#: thrivedesk.php
+#: thrivedesk.php:9
 msgid "https://profiles.wordpress.org/thrivedesk/"
 msgstr ""
 
@@ -180,7 +180,7 @@ msgstr ""
 
 #. translators: %s: a length of time, e.g. "2 hours"
 #: includes/helper.php:503
-#: includes/views/partials/overview.php:170
+#: includes/views/partials/overview.php:171
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -227,7 +227,7 @@ msgstr ""
 #: src/Conversations/Conversation.php:118
 #: src/Conversations/Conversation.php:216
 #: src/Inboxes/Inbox.php:27
-#: src/Services/PortalService.php:72
+#: src/Services/PortalService.php:73
 msgid "Unauthorized"
 msgstr ""
 
@@ -241,7 +241,7 @@ msgstr ""
 
 #: includes/views/partials/card-assistant.php:21
 #: includes/views/partials/card-portal.php:46
-#: includes/views/partials/overview.php:219
+#: includes/views/partials/overview.php:220
 msgid "Learn more"
 msgstr ""
 
@@ -316,7 +316,7 @@ msgid "Enter your API Key"
 msgstr ""
 
 #: includes/views/partials/connect-card.php:38
-#: resources/js/admin.js:1181
+#: resources/js/admin.js:1179
 msgid "Complete Setup"
 msgstr ""
 
@@ -371,77 +371,81 @@ msgid "Already have a key? Add it on the Overview tab"
 msgstr ""
 
 #: includes/views/partials/overview.php:31
+msgid "ThriveDesk could not be reached"
+msgstr ""
+
+#: includes/views/partials/overview.php:33
 #: includes/views/partials/workspace-card.php:45
 msgid "Not connected"
 msgstr ""
 
-#: includes/views/partials/overview.php:33
+#: includes/views/partials/overview.php:35
 msgid "Connected, with limits"
 msgstr ""
 
-#: includes/views/partials/overview.php:35
+#: includes/views/partials/overview.php:37
 #: resources/js/wp-scripts/admin-app/Integrations.js:99
 msgid "Connected"
 msgstr ""
 
-#: includes/views/partials/overview.php:113
+#: includes/views/partials/overview.php:115
 msgid "Connection details"
 msgstr ""
 
-#: includes/views/partials/overview.php:114
+#: includes/views/partials/overview.php:116
 msgid "The API key that links this site to ThriveDesk."
 msgstr ""
 
-#: includes/views/partials/overview.php:136
+#: includes/views/partials/overview.php:138
 msgid "Disconnect this site from ThriveDesk"
 msgstr ""
 
-#: includes/views/partials/overview.php:143
+#: includes/views/partials/overview.php:145
 #: resources/js/admin.js:731
 #: resources/js/wp-scripts/admin-app/Integrations.js:133
 msgid "Disconnect"
 msgstr ""
 
-#: includes/views/partials/overview.php:158
+#: includes/views/partials/overview.php:159
 msgid "API key"
 msgstr ""
 
-#: includes/views/partials/overview.php:161
+#: includes/views/partials/overview.php:162
 msgid "Replace"
 msgstr ""
 
-#: includes/views/partials/overview.php:165
+#: includes/views/partials/overview.php:166
 msgid "Last checked"
 msgstr ""
 
-#: includes/views/partials/overview.php:179
+#: includes/views/partials/overview.php:180
 msgid "New API key"
 msgstr ""
 
-#: includes/views/partials/overview.php:180
+#: includes/views/partials/overview.php:181
 msgid "Paste your API key"
 msgstr ""
 
 #. translators: %1$s: opening link tag, %2$s: closing link tag
-#: includes/views/partials/overview.php:185
+#: includes/views/partials/overview.php:186
 #, php-format
 msgid "Find it in ThriveDesk under Settings, Company, API key. %1$sOpen ThriveDesk%2$s"
 msgstr ""
 
-#: includes/views/partials/overview.php:194
+#: includes/views/partials/overview.php:195
 msgid "Verify and save"
 msgstr ""
 
-#: includes/views/partials/overview.php:197
+#: includes/views/partials/overview.php:198
 #: resources/js/admin.js:732
 msgid "Cancel"
 msgstr ""
 
-#: includes/views/partials/overview.php:216
+#: includes/views/partials/overview.php:217
 msgid "Using Cloudflare?"
 msgstr ""
 
-#: includes/views/partials/overview.php:217
+#: includes/views/partials/overview.php:218
 msgid "Add the ThriveDesk IP addresses to your Cloudflare allowlist. Without them, WooCommerce and the other integrations may not be reachable."
 msgstr ""
 
@@ -528,7 +532,7 @@ msgid "Portal serves your inboxes and knowledge base on your own site, so it has
 msgstr ""
 
 #: includes/views/partials/settings.php:274
-#: resources/js/admin.js:1672
+#: resources/js/admin.js:1668
 msgid "All inboxes"
 msgstr ""
 
@@ -1039,32 +1043,32 @@ msgstr ""
 msgid "Something went wrong: %s"
 msgstr ""
 
-#: src/Conversations/Conversation.php:424
+#: src/Conversations/Conversation.php:421
 msgid "Settings saved successfully"
 msgstr ""
 
-#: src/Conversations/Conversation.php:428
-#: resources/js/admin.js:1175
-#: resources/js/admin.js:1495
-#: resources/js/admin.js:1509
-#: resources/js/admin.js:1548
-#: resources/js/admin.js:1629
-#: resources/js/admin.js:1690
-#: resources/js/admin.js:1735
+#: src/Conversations/Conversation.php:425
+#: resources/js/admin.js:1173
+#: resources/js/admin.js:1491
+#: resources/js/admin.js:1505
+#: resources/js/admin.js:1544
+#: resources/js/admin.js:1625
+#: resources/js/admin.js:1686
+#: resources/js/admin.js:1731
 msgid "Something went wrong"
 msgstr ""
 
 #. translators: 1: opening link tag to the login screen, 2: closing link tag.
-#: src/Conversations/Conversation.php:538
+#: src/Conversations/Conversation.php:535
 #, php-format
 msgid "You must be logged in to view the ticket or conversation. %1$sLog in%2$s to continue."
 msgstr ""
 
-#: src/Conversations/Conversation.php:744
+#: src/Conversations/Conversation.php:741
 msgid "Reply text can not be empty."
 msgstr ""
 
-#: src/Conversations/Conversation.php:763
+#: src/Conversations/Conversation.php:760
 msgid "Your reply could not be sent. Please try again."
 msgstr ""
 
@@ -1184,25 +1188,25 @@ msgstr ""
 
 #: resources/js/admin.js:1059
 #: resources/js/admin.js:1086
-#: resources/js/admin.js:1130
-#: resources/js/admin.js:1157
-#: resources/js/admin.js:1165
-#: resources/js/admin.js:1174
-#: resources/js/admin.js:1409
-#: resources/js/admin.js:1487
-#: resources/js/admin.js:1494
-#: resources/js/admin.js:1508
-#: resources/js/admin.js:1521
-#: resources/js/admin.js:1530
-#: resources/js/admin.js:1539
-#: resources/js/admin.js:1547
-#: resources/js/admin.js:1596
-#: resources/js/admin.js:1603
-#: resources/js/admin.js:1628
-#: resources/js/admin.js:1652
-#: resources/js/admin.js:1659
-#: resources/js/admin.js:1700
-#: resources/js/admin.js:1734
+#: resources/js/admin.js:1128
+#: resources/js/admin.js:1155
+#: resources/js/admin.js:1163
+#: resources/js/admin.js:1172
+#: resources/js/admin.js:1405
+#: resources/js/admin.js:1483
+#: resources/js/admin.js:1490
+#: resources/js/admin.js:1504
+#: resources/js/admin.js:1517
+#: resources/js/admin.js:1526
+#: resources/js/admin.js:1535
+#: resources/js/admin.js:1543
+#: resources/js/admin.js:1592
+#: resources/js/admin.js:1599
+#: resources/js/admin.js:1624
+#: resources/js/admin.js:1648
+#: resources/js/admin.js:1655
+#: resources/js/admin.js:1696
+#: resources/js/admin.js:1730
 msgid "Error"
 msgstr ""
 
@@ -1214,98 +1218,98 @@ msgstr ""
 msgid "Invalid response from server"
 msgstr ""
 
-#: resources/js/admin.js:1131
+#: resources/js/admin.js:1129
 msgid "Invalid response from helpdesk form submission"
 msgstr ""
 
 #. translators: %s: error message
-#: resources/js/admin.js:1167
+#: resources/js/admin.js:1165
 #, js-format
 msgid "Failed to save helpdesk form: %s"
 msgstr ""
 
-#: resources/js/admin.js:1322
+#: resources/js/admin.js:1318
 msgid "Saving..."
 msgstr ""
 
-#: resources/js/admin.js:1332
-#: resources/js/admin.js:1341
+#: resources/js/admin.js:1328
+#: resources/js/admin.js:1337
 msgid "Changes saved"
 msgstr ""
 
-#: resources/js/admin.js:1343
+#: resources/js/admin.js:1339
 msgid "Portal cache cleared."
 msgstr ""
 
-#: resources/js/admin.js:1344
+#: resources/js/admin.js:1340
 msgid "The portal cache could not be cleared."
 msgstr ""
 
-#: resources/js/admin.js:1356
-#: resources/js/admin.js:1364
+#: resources/js/admin.js:1352
+#: resources/js/admin.js:1360
 msgid "Could not save"
 msgstr ""
 
-#: resources/js/admin.js:1365
-#: resources/js/admin.js:1758
+#: resources/js/admin.js:1361
+#: resources/js/admin.js:1754
 msgid "Check your connection and try again."
 msgstr ""
 
-#: resources/js/admin.js:1410
+#: resources/js/admin.js:1406
 msgid "API Key is required"
 msgstr ""
 
-#: resources/js/admin.js:1455
+#: resources/js/admin.js:1451
 msgid "Verified"
 msgstr ""
 
-#: resources/js/admin.js:1463
+#: resources/js/admin.js:1459
 msgid "Success"
 msgstr ""
 
-#: resources/js/admin.js:1488
+#: resources/js/admin.js:1484
 msgid "Form submition failed"
 msgstr ""
 
-#: resources/js/admin.js:1531
-#: resources/js/admin.js:1597
-#: resources/js/admin.js:1653
+#: resources/js/admin.js:1527
+#: resources/js/admin.js:1593
+#: resources/js/admin.js:1649
 msgid "Invalid API Key"
 msgstr ""
 
-#: resources/js/admin.js:1540
-#: resources/js/admin.js:1604
-#: resources/js/admin.js:1660
+#: resources/js/admin.js:1536
+#: resources/js/admin.js:1600
+#: resources/js/admin.js:1656
 msgid "Server Error"
 msgstr ""
 
-#: resources/js/admin.js:1613
+#: resources/js/admin.js:1609
 msgid "Select Assistant"
 msgstr ""
 
-#: resources/js/admin.js:1618
+#: resources/js/admin.js:1614
 msgid "No Assistant Found"
 msgstr ""
 
-#: resources/js/admin.js:1683
+#: resources/js/admin.js:1679
 msgid "No Inbox Found"
 msgstr ""
 
-#: resources/js/admin.js:1692
+#: resources/js/admin.js:1688
 msgid "Request timed out. Please try again."
 msgstr ""
 
 #. translators: %s: error message
-#: resources/js/admin.js:1695
+#: resources/js/admin.js:1691
 #, js-format
 msgid "Error: %s"
 msgstr ""
 
-#: resources/js/admin.js:1754
+#: resources/js/admin.js:1750
 msgid "Portal cache cleared"
 msgstr ""
 
-#: resources/js/admin.js:1757
+#: resources/js/admin.js:1753
 msgid "Could not clear the cache"
 msgstr ""
 

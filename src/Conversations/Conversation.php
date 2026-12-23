@@ -351,7 +351,11 @@ class Conversation
         $data = [];
         
         foreach ($raw_data as $key => $value) {
-            if (is_array($value)) {
+            if ('td_assistant_route_list' === $key) {
+                // sanitize_text_field() strips percent-encoded characters, which
+                // is every letter of a non-Latin permalink.
+                $data[$key] = array_map('esc_url_raw', array_values((array) $value));
+            } elseif (is_array($value)) {
                 // For arrays (like checkboxes), sanitize each element
                 $data[$key] = array_map('sanitize_text_field', array_values($value));
 
@@ -361,22 +365,15 @@ class Conversation
             }
         }
 
-        if (isset($data['td_helpdesk_api_key'])) {
+        if ($data) {
             $existing_settings = get_option('td_helpdesk_settings');
-
-            // The settings screen no longer renders the key into the DOM, so
-            // the field arrives empty on every save the admin did not
-            // deliberately re-key. That means "unchanged", never "disconnect" -
-            // otherwise toggling any unrelated setting would silently take the
-            // integration offline.
-            $submitted_api_key = trim($data['td_helpdesk_api_key']);
-            $api_key           = '' !== $submitted_api_key
-                ? $submitted_api_key
-                : (is_array($existing_settings) ? ($existing_settings['td_helpdesk_api_key'] ?? '') : '');
 
             // add option to database
             $td_helpdesk_settings = [
-                'td_helpdesk_api_key'                   => $api_key,
+                // Never taken from the request: browsers fill a saved WordPress
+                // password into that field. td_verify_helpdesk_api_key() stores
+                // a new key once ThriveDesk has accepted it.
+                'td_helpdesk_api_key'                   => is_array($existing_settings) ? ($existing_settings['td_helpdesk_api_key'] ?? '') : '',
                 'td_helpdesk_assistant_id'              => $data['td_helpdesk_assistant'] ?? '',
                 'td_helpdesk_inbox_id'                  => $data['td_helpdesk_inbox_id'] ?? '',
                 'td_helpdesk_page_id'                   => $data['td_helpdesk_page_id'] ?? '',

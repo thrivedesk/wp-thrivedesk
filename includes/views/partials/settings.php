@@ -186,7 +186,7 @@ $current_user = wp_get_current_user();
                             $selected_routes = (array)( $td_helpdesk_selected_option['td_assistant_route_list'] ?? []);
 
                             /*
-                             * The value stays the permalink: Assistant::should_render()
+                             * The value stays the permalink: Assistant::is_hidden_here()
                              * compares it against the current URL, so changing it would
                              * stop every saved exclusion matching. Only the label changes.
                              *

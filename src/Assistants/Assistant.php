@@ -72,9 +72,7 @@ class Assistant {
 			return;
 		}
 
-		// Get the current URL
-		$current_url = $this->get_current_url();
-		if (in_array($current_url, $td_assistant_route_list)) {
+		if ($this->is_hidden_here($td_assistant_route_list)) {
 			return;
 		}
 
@@ -101,10 +99,28 @@ class Assistant {
         ));
     }
 
-	public function get_current_url()
+	private function is_hidden_here(array $routes): bool
+	{
+		$current_page = $this->page_identity(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')));
+
+		return in_array($current_page, array_map([$this, 'page_identity'], array_filter($routes)), true);
+	}
+
+	/**
+	 * The parts of a URL that decide which page WordPress serves.
+	 *
+	 * Campaign parameters such as utm_source or fbclid are left out. The ones
+	 * WordPress itself reads stay, because on plain permalinks ?page_id= is the
+	 * only thing telling two pages apart.
+	 */
+	private function page_identity(string $url): string
 	{
 		global $wp;
-		return home_url(add_query_arg(null, null));
+
+		wp_parse_str((string) wp_parse_url($url, PHP_URL_QUERY), $query);
+		$query = array_intersect_key($query, array_flip($wp->public_query_vars));
+
+		return untrailingslashit(rawurldecode((string) wp_parse_url($url, PHP_URL_PATH))) . '?' . http_build_query($query);
 	}
 
 	public function get_assistants(  $apiKey = '' ) {

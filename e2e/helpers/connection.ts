@@ -118,10 +118,9 @@ export async function restoreConnection(page: Page, state: ConnectionState): Pro
 	const handle = await ajaxHandle(page);
 
 	// The key is deliberately never rendered into the page, so it cannot be read
-	// back and does not need to be: td_save_helpdesk_form() reads an empty key as
-	// "unchanged" and keeps the stored one.
+	// back and does not need to be: td_save_helpdesk_form() always keeps the
+	// stored one.
 	const saved = await postAjax(page, 'thrivedesk_helpdesk_form', handle, {
-		td_helpdesk_api_key: '',
 		td_helpdesk_assistant: state.assistantId,
 		td_helpdesk_inbox_id: state.inboxId,
 		td_knowledgebase_slug: state.knowledgebaseSlug,

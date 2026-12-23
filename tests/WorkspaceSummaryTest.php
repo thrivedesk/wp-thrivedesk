@@ -19,6 +19,9 @@ class WorkspaceSummaryTest extends WP_UnitTestCase {
 	/** @var string[] */
 	private $requested = [];
 
+	/** @var int[] */
+	private $timeouts = [];
+
 	public function set_up() {
 		parent::set_up();
 
@@ -52,13 +55,18 @@ class WorkspaceSummaryTest extends WP_UnitTestCase {
 	 * @param array  $args    Request args.
 	 * @param string $url     Request URL.
 	 *
-	 * @return array
+	 * @return array|WP_Error
 	 */
 	public function intercept( $preempt, $args, $url ) {
 		$this->requested[] = $url;
+		$this->timeouts[]  = $args['timeout'];
 
 		foreach ( $this->routes as $fragment => $status ) {
 			if ( false !== strpos( $url, $fragment ) ) {
+				if ( 0 === $status ) {
+					return new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' );
+				}
+
 				return [
 					'response' => [ 'code' => $status, 'message' => '' ],
 					'body'     => 200 === $status ? $this->body_for( $fragment ) : '{"message":"This action is unauthorized."}',
@@ -225,5 +233,129 @@ class WorkspaceSummaryTest extends WP_UnitTestCase {
 		$summary = get_option( WorkspaceService::SUMMARY_OPTION );
 
 		$this->assertSame( 403, $summary['api']['assistants']['status'] );
+	}
+
+	/**
+	 * @dataProvider account_answers_that_say_nothing_about_the_key
+	 */
+	public function test_an_unanswered_account_check_is_retried_on_the_next_read( int $status ) {
+		$this->routes = [ '/v1/me' => $status ];
+		WorkspaceService::summary( true );
+		wp_clear_scheduled_hook( WorkspaceService::REFRESH_HOOK );
+
+		$this->requested = [];
+		$summary         = WorkspaceService::summary();
+
+		$this->assertFalse( WorkspaceService::answered( $summary ) );
+		$this->assertSame( [], $this->requested, 'the retry belongs to cron, not to the page' );
+		$this->assertNotFalse( wp_next_scheduled( WorkspaceService::REFRESH_HOOK ) );
+	}
+
+	/**
+	 * @dataProvider account_answers_that_say_nothing_about_the_key
+	 */
+	public function test_an_unanswered_refresh_keeps_the_last_good_summary( int $status ) {
+		$this->all_reachable();
+		WorkspaceService::summary( true );
+
+		$this->routes = [ '/v1/me' => $status ];
+		WorkspaceService::refresh();
+
+		$this->assertTrue( WorkspaceService::summary()['connected'] );
+	}
+
+	public function account_answers_that_say_nothing_about_the_key(): array {
+		return [
+			'timeout'     => [ 0 ],
+			'bad gateway' => [ 502 ],
+		];
+	}
+
+	public function test_a_refresh_replaces_an_unanswered_summary() {
+		$this->routes = [ '/v1/me' => 0 ];
+		WorkspaceService::summary( true );
+
+		$this->all_reachable();
+		WorkspaceService::refresh();
+
+		$this->assertTrue( WorkspaceService::summary()['connected'] );
+	}
+
+	public function test_a_refresh_records_a_refused_key() {
+		$this->all_reachable();
+		WorkspaceService::summary( true );
+
+		$this->routes = [ '/v1/me' => 401 ];
+		WorkspaceService::refresh();
+
+		$this->assertFalse( WorkspaceService::summary()['connected'] );
+	}
+
+	public function test_one_unanswered_capability_is_retried_too() {
+		$this->all_reachable();
+		$this->routes['/v1/billing/plans/current'] = 0;
+		WorkspaceService::summary( true );
+		wp_clear_scheduled_hook( WorkspaceService::REFRESH_HOOK );
+
+		WorkspaceService::summary();
+
+		$this->assertNotFalse( wp_next_scheduled( WorkspaceService::REFRESH_HOOK ) );
+	}
+
+	public function test_a_fresh_complete_summary_is_not_refreshed() {
+		$this->all_reachable();
+		$this->routes['/v1/assistants'] = 403;
+		WorkspaceService::summary( true );
+		wp_clear_scheduled_hook( WorkspaceService::REFRESH_HOOK );
+
+		WorkspaceService::summary();
+
+		$this->assertFalse( wp_next_scheduled( WorkspaceService::REFRESH_HOOK ) );
+	}
+
+	public function test_the_background_refresh_waits_longer_than_a_page_render() {
+		$this->all_reachable();
+
+		WorkspaceService::summary( true );
+		$render = $this->timeouts;
+
+		$this->timeouts = [];
+		WorkspaceService::refresh();
+
+		$this->assertSame( [ WorkspaceService::PROBE_TIMEOUT ], array_values( array_unique( $render ) ) );
+		$this->assertSame( [ WorkspaceService::REFRESH_TIMEOUT ], array_values( array_unique( $this->timeouts ) ) );
+		$this->assertGreaterThan( WorkspaceService::PROBE_TIMEOUT, WorkspaceService::REFRESH_TIMEOUT );
+	}
+
+	/**
+	 * @dataProvider statuses_and_labels
+	 */
+	public function test_the_overview_names_the_state_it_found( int $status, string $label ) {
+		$this->all_reachable();
+		$this->routes['/v1/me'] = $status;
+		update_option( 'td_helpdesk_verified', true );
+
+		ob_start();
+		thrivedesk_view(
+			'partials/overview',
+			[
+				'td_api_key_preview' => 'TEST****',
+				'td_connect_token'   => '',
+			]
+		);
+		$html = ob_get_clean();
+
+		delete_option( 'td_helpdesk_verified' );
+
+		$this->assertMatchesRegularExpression( '/rounded-full [^>]*aria-hidden="true"><\/span>\s*' . preg_quote( $label, '/' ) . '\s*<\/span>/', $html );
+	}
+
+	public function statuses_and_labels(): array {
+		return [
+			'reachable'   => [ 200, 'Connected' ],
+			'refused'     => [ 401, 'Not connected' ],
+			'timeout'     => [ 0, 'ThriveDesk could not be reached' ],
+			'bad gateway' => [ 502, 'ThriveDesk could not be reached' ],
+		];
 	}
 }

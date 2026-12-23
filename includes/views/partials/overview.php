@@ -17,7 +17,7 @@ $td_summary   = $td_connected
 	: [ 'connected' => false, 'workspace' => [ 'name' => '' ], 'plan' => null, 'api' => [] ];
 
 /*
- * Three states, not two. "Connected" is not the same as "connected but the key
+ * Not just on or off. "Connected" is not the same as "connected but the key
  * cannot read half the API" - the second used to render as empty lists with no
  * explanation, which is what the API access rows exist to make visible.
  */
@@ -27,7 +27,9 @@ $td_reachable = array_filter( $td_summary['api'], static function ( $capability 
 
 $td_degraded = $td_summary['connected'] && count( $td_reachable ) < count( $td_summary['api'] );
 
-if ( ! $td_summary['connected'] ) {
+if ( ! $td_summary['connected'] && ! \ThriveDesk\Services\WorkspaceService::answered( $td_summary ) ) {
+	$td_status = [ 'label' => __( 'ThriveDesk could not be reached', 'thrivedesk' ), 'dot' => 'bg-amber-500', 'text' => 'text-amber-600' ];
+} elseif ( ! $td_summary['connected'] ) {
 	$td_status = [ 'label' => __( 'Not connected', 'thrivedesk' ), 'dot' => 'bg-rose-500', 'text' => 'text-rose-600' ];
 } elseif ( $td_degraded ) {
 	$td_status = [ 'label' => __( 'Connected, with limits', 'thrivedesk' ), 'dot' => 'bg-amber-500', 'text' => 'text-amber-600' ];
@@ -151,8 +153,7 @@ if ( ! $td_summary['connected'] ) {
 				// is still in view-source, in the DOM, in password managers, on a
 				// screen share, and one selector away from any script on the page.
 				// Only a preview is rendered - enough to tell which key is on file,
-				// not enough to use it - and the editable field is left blank,
-				// because submitting it empty means "unchanged".
+				// not enough to use it - and the editable field is left blank.
 				?>
 				<div class="api-key-preview grid grid-cols-[auto_1fr_auto] gap-x-4 gap-y-3 items-center">
 					<span class="<?php echo esc_attr( $td_fact_label ); ?>"><?php esc_html_e( 'API key', 'thrivedesk' ); ?></span>
@@ -177,7 +178,7 @@ if ( ! $td_summary['connected'] ) {
 
 				<div class="api-key-editable hidden">
 					<label for="td_helpdesk_api_key" class="block text-sm font-semibold text-slate-700"><?php esc_html_e( 'New API key', 'thrivedesk' ); ?></label>
-					<input type="password" id="td_helpdesk_api_key" name="td_helpdesk_api_key" value="<?php echo esc_attr( $td_connect_token ); ?>" placeholder="<?php esc_attr_e( 'Paste your API key', 'thrivedesk' ); ?>" autocomplete="off" spellcheck="false" class="mt-2 w-full p-2! border border-slate-300! shadow-sm rounded" />
+					<input type="password" id="td_helpdesk_api_key" name="td_helpdesk_api_key" value="<?php echo esc_attr( $td_connect_token ); ?>" placeholder="<?php esc_attr_e( 'Paste your API key', 'thrivedesk' ); ?>" autocomplete="new-password" spellcheck="false" class="mt-2 w-full p-2! border border-slate-300! shadow-sm rounded" />
 					<p class="td-field-help">
 						<?php
 						printf(

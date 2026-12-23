@@ -165,7 +165,7 @@ class TDApiService {
                     $this->invalidate_stored_key_verification();
                 }
 
-                return ['wp_error' => true, 'error_type' => $error_type, 'message' => 'ThriveDesk - API request failed. Response Code:' . $response_code . '. Message: ' . $api_message];
+                return ['wp_error' => true, 'error_type' => $error_type, 'status' => $response_code, 'message' => 'ThriveDesk - API request failed. Response Code:' . $response_code . '. Message: ' . $api_message];
             }
         }
 
