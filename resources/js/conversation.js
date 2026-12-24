@@ -311,7 +311,7 @@ jQuery(document).ready(($) => {
             tdActiveKbRequest = $.ajax({
                 type: "GET",
                 url: td_objects.kb_url + "/api/articles",
-                data: { q: search_query },
+                data: { q: search_query, locale: td_objects.kb_locale },
                 timeout: 10000,
                 success: function(response) {
                     // jquery parses json for us, response is the object
