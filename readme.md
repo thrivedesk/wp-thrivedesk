@@ -3,7 +3,7 @@ Contributors: thrivedesk, parvezvai
 Tags: live chat, ai chatbot, helpdesk, customer support, chatbot
 Requires at least: 4.9
 Tested up to: 7.1
-Stable tag: 2.7.4
+Stable tag: 2.7.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -190,6 +190,10 @@ Post in the [support forum](https://wordpress.org/support/plugin/thrivedesk/) fo
 6. The knowledge base editor, with categories, visibility and autosave.
 
 == Changelog ==
+
+= 2.7.5 =
+2026-12-24 - version 2.7.5
+* fix: The article search in the support portal now shows articles in the language of your site, when your help center publishes that language. Before, every site was shown the articles in the help center's default language. On a translated site, an article without a translation is no longer listed.
 
 = 2.7.4 =
 2026-12-24 - version 2.7.4

@@ -1,5 +1,8 @@
 *** WooCommerce Extension Changelog ***
 
+2026-12-24 - version 2.7.5
+* fix: The article search in the support portal now shows articles in the language of your site, when your help center publishes that language. Before, every site was shown the articles in the help center's default language. On a translated site, an article without a translation is no longer listed.
+
 2026-12-24 - version 2.7.4
 * fix: Sending a reply from the support portal no longer says it could not be sent when ThriveDesk received it. Since 2.7.0 every reply ended in that message, so some customers may have sent the same reply more than once.
 * fix: Connecting again to the same workspace keeps this site's settings. It used to empty the inbox, the ticket page, the help center, the search options, the business hours, the Support tab on My Account and the pages the assistant is hidden on. If you have connected again on an earlier version, look through the settings once.
