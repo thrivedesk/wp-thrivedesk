@@ -687,6 +687,18 @@ final class Api {
 		$this->plugin->customer_email = $email;
 		$this->plugin->shipping_param = $enableShipping;
 
+		$phone = $this->contract_phone();
+
+		if ( '' === $this->contract_string( 'email' ) && '' !== $phone && method_exists( $this->plugin, 'orders_by_phone' ) ) {
+			$orders = $this->plugin->orders_by_phone( $phone );
+
+			if ( ! $orders ) {
+				$this->apiResponse->error( 404, 'Customer not found.' );
+			}
+
+			$this->apiResponse->success( 200, [ 'orders' => $orders ], 'Success' );
+		}
+
 		if ( ! $this->plugin->is_customer_exist() ) {
 			$this->apiResponse->error( 404, "Customer not found." );
 		}
@@ -697,9 +709,9 @@ final class Api {
 	}
 
 	/**
-	 * Reject an inbound WooCommerce mutation whose signed customer email does
-	 * not match the target order's billing email. The SaaS signs `email` on
-	 * every mutator request, so this is a second factor on top of the HMAC.
+	 * Reject an inbound WooCommerce mutation whose signed customer email, or
+	 * signed phone when no email is sent, does not match the target order's
+	 * billing details. This is a second factor on top of the HMAC.
 	 *
 	 * Returns the resolved order so the caller never has to look it up again.
 	 * The guard used to let "order not found" fall through for the mutator to
@@ -719,7 +731,14 @@ final class Api {
 		}
 
 		$email = sanitize_email( $this->contract_string( 'email' ) );
-		$owns  = $this->plugin->order_belongs_to_customer( $order_id, $email );
+		$phone = $this->contract_phone();
+
+		if ( '' === $this->contract_string( 'email' ) ) {
+			$order = $this->plugin->get_order_by_number_or_id( $order_id );
+			$owns  = $order ? $this->plugin->order_has_phone( $order, $phone ) : null;
+		} else {
+			$owns = $this->plugin->order_belongs_to_customer( $order_id, $email );
+		}
 
 		// null = order not found, which is a 404 below rather than a misleading
 		// ownership error. A definite false is a real mismatch.
@@ -793,6 +812,12 @@ final class Api {
 		}
 
 		return $extra;
+	}
+
+	private function contract_phone(): string {
+		$phone = $this->contract()['extra']['phone'] ?? '';
+
+		return is_string( $phone ) && preg_match( Plugins\WooCommerce::E164_PATTERN, $phone ) ? $phone : '';
 	}
 
 	/**

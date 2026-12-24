@@ -3,6 +3,7 @@
 namespace ThriveDesk\Plugins;
 
 use AfterShip_Actions;
+use Automattic\WooCommerce\Utilities\OrderUtil;
 use ThriveDesk\Plugin;
 use WC_Order_Query;
 use WC_Subscriptions_Product;
@@ -13,6 +14,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class WooCommerce extends Plugin {
+	public const E164_PATTERN = '/^\+[1-9]\d{7,14}$/D';
+
+	private const COUNTRIES_KEEPING_THE_LEADING_ZERO = [ 'BF', 'BJ', 'CG', 'CI', 'IT', 'SM', 'TJ', 'VA' ];
+
+	private const MAX_PHONE_CANDIDATES = 50;
+
+	private const MAX_PHONE_ORDERS = 10;
+
 	/**
 	 * The single instance of this class
 	 */
@@ -186,27 +195,132 @@ final class WooCommerce extends Plugin {
 			$customer_orders = $query->get_orders();
 			$this->isCalled  = true;
 
-			foreach ( $customer_orders as $order ) {
-				array_push( $this->orders, [
-					'order_id'        => $order->get_order_number(),
-					'amount'          => (float) $order->get_total(),
-					'amount_formated' => $this->get_formated_amount( $order->get_total() ),
-					'date'            => date( 'd M Y', strtotime( $order->get_date_created() ) ),
-					'order_status'    => ucfirst( $order->get_status() ),
-					'shipping'        => $this->shipping_param ? $this->get_shipping_details( $order ) : [],
-					'payment_method'  => $order->get_payment_method_title() ?? '',
-					'shipping_method' => $order->get_shipping_method() ?? '',
-					'downloads'       => $this->get_order_items( $order ),
-					'order_url'       => method_exists( $order,
-						'get_edit_order_url' ) ? $order->get_edit_order_url() : '#',
-					'coupon'          => $order->get_coupon_codes() ?? null,
-					'tracking_info'   => $this->get_tracking_info( $order->get_id() ),
-				] );
-                $this->tracking = [];
-			}
+			$this->orders = $this->order_rows( $customer_orders );
 		}
 
 		return $this->orders;
+	}
+
+	private function order_rows( array $orders ): array {
+		$rows = [];
+
+		foreach ( $orders as $order ) {
+			$rows[] = [
+				'order_id'        => $order->get_order_number(),
+				'amount'          => (float) $order->get_total(),
+				'amount_formated' => $this->get_formated_amount( $order->get_total() ),
+				'date'            => date( 'd M Y', strtotime( $order->get_date_created() ) ),
+				'order_status'    => ucfirst( $order->get_status() ),
+				'shipping'        => $this->shipping_param ? $this->get_shipping_details( $order ) : [],
+				'payment_method'  => $order->get_payment_method_title() ?? '',
+				'shipping_method' => $order->get_shipping_method() ?? '',
+				'downloads'       => $this->get_order_items( $order ),
+				'order_url'       => method_exists( $order,
+					'get_edit_order_url' ) ? $order->get_edit_order_url() : '#',
+				'coupon'          => $order->get_coupon_codes() ?? null,
+				'tracking_info'   => $this->get_tracking_info( $order->get_id() ),
+			];
+
+			$this->tracking = [];
+		}
+
+		return $rows;
+	}
+
+	public function orders_by_phone( string $phone ): array {
+		$order_ids = $this->order_ids_by_phone_ending( $phone );
+
+		if ( ! $order_ids ) {
+			return [];
+		}
+
+		$candidates = wc_get_orders( [
+			'post__in' => $order_ids,
+			'limit'    => self::MAX_PHONE_CANDIDATES,
+		] );
+
+		$orders = array_filter(
+			$candidates,
+			function ( $order ) use ( $phone ) {
+				return $this->order_has_phone( $order, $phone );
+			}
+		);
+
+		return $this->order_rows( array_slice( $orders, 0, self::MAX_PHONE_ORDERS ) );
+	}
+
+	private function order_ids_by_phone_ending( string $phone ): array {
+		global $wpdb;
+
+		$pattern = implode( '[^0-9]*', str_split( substr( $phone, -7 ) ) );
+
+		if ( $this->orders_have_their_own_tables() ) {
+			return $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT order_id FROM {$wpdb->prefix}wc_order_addresses
+					 WHERE address_type = 'billing' AND phone REGEXP %s
+					 ORDER BY order_id DESC
+					 LIMIT %d",
+					$pattern,
+					self::MAX_PHONE_CANDIDATES
+				)
+			);
+		}
+
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT post_id FROM {$wpdb->postmeta}
+				 WHERE meta_key = '_billing_phone' AND meta_value REGEXP %s
+				 ORDER BY post_id DESC
+				 LIMIT %d",
+				$pattern,
+				self::MAX_PHONE_CANDIDATES
+			)
+		);
+	}
+
+	private function orders_have_their_own_tables(): bool {
+		return method_exists( OrderUtil::class, 'custom_orders_table_usage_is_enabled' )
+			&& OrderUtil::custom_orders_table_usage_is_enabled();
+	}
+
+	public function order_has_phone( \WC_Order $order, string $phone ): bool {
+		return self::e164( $order->get_billing_phone(), $order->get_billing_country() ) === $phone;
+	}
+
+	public static function e164( string $phone, string $country ): ?string {
+		$number = str_replace( [ ' ', '-', '.', '(', ')', '/' ], '', $phone );
+
+		if ( 0 === strpos( $number, '00' ) ) {
+			$number = '+' . substr( $number, 2 );
+		}
+
+		if ( 0 !== strpos( $number, '+' ) ) {
+			$number = self::with_calling_code( $number, $country );
+		}
+
+		return preg_match( self::E164_PATTERN, $number ) ? $number : null;
+	}
+
+	private static function with_calling_code( string $number, string $country ): string {
+		$countries    = WC()->countries;
+		$calling_code = method_exists( $countries, 'get_country_calling_code' )
+			? $countries->get_country_calling_code( $country )
+			: '';
+
+		if ( 0 === strpos( $calling_code, '+1' ) ) {
+			if ( 10 === strlen( $number ) ) {
+				return '+1' . $number;
+			}
+
+			return 11 === strlen( $number ) && '1' === $number[0] ? '+' . $number : '';
+		}
+
+		if ( 0 === strpos( $number, '0' ) && ! in_array( $country, self::COUNTRIES_KEEPING_THE_LEADING_ZERO, true ) ) {
+			$number = substr( $number, 1 );
+		}
+
+		return $calling_code . $number;
 	}
 
 	/**
