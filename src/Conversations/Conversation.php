@@ -513,6 +513,7 @@ class Conversation
                 'wp_json_url'        => $wp_rest_url,
                 'ajax_url'           => admin_url('admin-ajax.php'),
                 'kb_url'             => $this->getKnowledgeBaseUrl(),
+                'kb_locale'          => strtok( get_locale(), '_' ),
                 'nonce'              => wp_create_nonce('thrivedesk-nonce'),
                 'rest_nonce'         => wp_create_nonce('wp_rest'),
                 'wp_search_enabled'  => $wp_search_enabled,

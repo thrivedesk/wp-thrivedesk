@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T22:30:56+00:00\n"
+"POT-Creation-Date: 2026-12-24T10:44:54+00:00\n"
 "Project-Id-Version: ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System 2.7.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/thrivedesk\n"
 "X-Domain: thrivedesk\n"
@@ -1068,16 +1068,16 @@ msgid "Something went wrong"
 msgstr ""
 
 #. translators: 1: opening link tag to the login screen, 2: closing link tag.
-#: src/Conversations/Conversation.php:564
+#: src/Conversations/Conversation.php:565
 #, php-format
 msgid "You must be logged in to view the ticket or conversation. %1$sLog in%2$s to continue."
 msgstr ""
 
-#: src/Conversations/Conversation.php:775
+#: src/Conversations/Conversation.php:776
 msgid "Reply text can not be empty."
 msgstr ""
 
-#: src/Conversations/Conversation.php:794
+#: src/Conversations/Conversation.php:795
 msgid "Your reply could not be sent. Please try again."
 msgstr ""
 
