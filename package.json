@@ -47,9 +47,18 @@
 		"serialize-javascript": "^7.1.5",
 		"uuid": "^11.1.1",
 		"node-notifier": "^10.0.1",
-		"markdownlint-cli": "^0.49.1",
+		"markdownlint-cli": "^0.50.1",
 		"lighthouse": "^13.4.1",
 		"puppeteer-core": "^25.9.0",
-		"@puppeteer/browsers": "^3.2.1"
+		"@puppeteer/browsers": "^3.2.1",
+		"websocket-driver": "^0.8.0",
+		"katex": "^0.18.2",
+		"@tailwindcss/typography": {
+			"postcss-selector-parser": "^6.1.6"
+		},
+		"minimatch@9 || 10": "^11.0.9",
+		"css-select": "^7.0.0",
+		"css-what": "^8.1.0",
+		"domutils": "^4.1.0"
 	}
 }
