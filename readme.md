@@ -3,7 +3,7 @@ Contributors: thrivedesk, parvezvai
 Tags: live chat, ai chatbot, helpdesk, customer support, chatbot
 Requires at least: 4.9
 Tested up to: 7.1
-Stable tag: 2.7.5
+Stable tag: 2.7.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -190,6 +190,11 @@ Post in the [support forum](https://wordpress.org/support/plugin/thrivedesk/) fo
 6. The knowledge base editor, with categories, visibility and autosave.
 
 == Changelog ==
+
+= 2.7.6 =
+2026-12-27 - version 2.7.6
+* fix: A reply from the support portal is sent once. Clicking the button twice used to send the same reply twice.
+* fix: When the site answers a reply with an error, the portal now says that the reply could not be sent and the button works again. Before, the spinner kept turning with no message.
 
 = 2.7.5 =
 2026-12-24 - version 2.7.5

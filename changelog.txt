@@ -1,5 +1,9 @@
 *** WooCommerce Extension Changelog ***
 
+2026-12-27 - version 2.7.6
+* fix: A reply from the support portal is sent once. Clicking the button twice used to send the same reply twice.
+* fix: When the site answers a reply with an error, the portal now says that the reply could not be sent and the button works again. Before, the spinner kept turning with no message.
+
 2026-12-24 - version 2.7.5
 * fix: The article search in the support portal now shows articles in the language of your site, when your help center publishes that language. Before, every site was shown the articles in the help center's default language. On a translated site, an article without a translation is no longer listed.
 
