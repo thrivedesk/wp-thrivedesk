@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T10:54:56+00:00\n"
+"POT-Creation-Date: 2026-12-24T13:35:58+00:00\n"
 "Project-Id-Version: ThriveDesk – Live Chat, AI Chatbot, Helpdesk & Customer Support Ticket System 2.7.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/thrivedesk\n"
 "X-Domain: thrivedesk\n"
@@ -198,7 +198,7 @@ msgstr ""
 
 #: includes/helper.php:523
 #: includes/views/shortcode/conversations.php:169
-#: resources/js/conversation.js:771
+#: resources/js/conversation.js:778
 msgid "Closed"
 msgstr ""
 
@@ -1078,6 +1078,7 @@ msgid "Reply text can not be empty."
 msgstr ""
 
 #: src/Conversations/Conversation.php:795
+#: resources/js/conversation.js:550
 msgid "Your reply could not be sent. Please try again."
 msgstr ""
 
@@ -1344,7 +1345,7 @@ msgid "WordPress"
 msgstr ""
 
 #: resources/js/conversation.js:509
-#: resources/js/conversation.js:538
+#: resources/js/conversation.js:519
 msgid "Oops..."
 msgstr ""
 
@@ -1352,38 +1353,38 @@ msgstr ""
 msgid "Reply text can not be empty!"
 msgstr ""
 
-#: resources/js/conversation.js:529
+#: resources/js/conversation.js:541
 msgid "Reply sent"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes, 3: seconds. A countdown, e.g. "39h 08m 12s".
-#: resources/js/conversation.js:684
+#: resources/js/conversation.js:691
 #, js-format
 msgid "%1$sh %2$sm %3$ss"
 msgstr ""
 
 #. translators: 1: minutes, 2: seconds. A countdown under an hour, e.g. "08m 12s".
-#: resources/js/conversation.js:689
+#: resources/js/conversation.js:696
 #, js-format
 msgid "%1$sm %2$ss"
 msgstr ""
 
 #. translators: %s: seconds. A countdown under a minute, e.g. "12s".
-#: resources/js/conversation.js:693
+#: resources/js/conversation.js:700
 #, js-format
 msgid "%ss"
 msgstr ""
 
-#: resources/js/conversation.js:710
+#: resources/js/conversation.js:717
 msgid "You can still open a ticket"
 msgstr ""
 
-#: resources/js/conversation.js:761
+#: resources/js/conversation.js:768
 msgid "Holiday"
 msgstr ""
 
 #. translators: %s: a number of days. How long a holiday runs, e.g. "3 days".
-#: resources/js/conversation.js:767
+#: resources/js/conversation.js:774
 #, js-format
 msgid "%s day"
 msgid_plural "%s days"
@@ -1391,27 +1392,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a date, e.g. "September 2". When the desk reopens.
-#: resources/js/conversation.js:769
+#: resources/js/conversation.js:776
 #, js-format
 msgid "back on %s"
 msgstr ""
 
-#: resources/js/conversation.js:780
+#: resources/js/conversation.js:787
 msgid "Support is online around the clock"
 msgstr ""
 
 #. translators: %s: how long until the desk closes, e.g. "2h 14m 03s".
-#: resources/js/conversation.js:791
+#: resources/js/conversation.js:798
 #, js-format
 msgid "Support is online — closes in %s"
 msgstr ""
 
-#: resources/js/conversation.js:804
+#: resources/js/conversation.js:811
 msgid "Support is offline"
 msgstr ""
 
 #. translators: %s: how long until the desk opens, e.g. "9h 22m 03s".
-#: resources/js/conversation.js:806
+#: resources/js/conversation.js:813
 #, js-format
 msgid "Support is offline — opens in %s"
 msgstr ""
