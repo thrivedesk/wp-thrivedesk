@@ -353,6 +353,27 @@ class BillingPhoneTest extends TD_Ajax_TestCase {
 		$this->assertSame( 1, $searches );
 	}
 
+	public function test_without_order_tables_the_search_never_walks_all_order_details_in_order() {
+		global $wpdb;
+
+		$this->store_orders_in( 'no' );
+		$order  = $this->make_order( self::PHONE );
+		$search = '';
+		add_filter(
+			'query',
+			static function ( $query ) use ( &$search ) {
+				$search = false === strpos( $query, 'REGEXP' ) ? $search : $query;
+
+				return $query;
+			}
+		);
+
+		$this->assertSame( array( (string) $order->get_id() ), $this->order_ids( $this->ask_by_phone( self::PHONE ) ) );
+
+		$offered_the_walk = str_replace( $wpdb->postmeta, "{$wpdb->postmeta} FORCE INDEX (post_id)", $search );
+		$this->assertNull( $wpdb->get_row( "EXPLAIN {$offered_the_walk}" )->key );
+	}
+
 	public static function malformed_extras(): array {
 		return array(
 			'letters'               => array( array( 'phone' => 'n/a' ) ),

@@ -271,7 +271,7 @@ final class WooCommerce extends Plugin {
 			$wpdb->prepare(
 				"SELECT post_id FROM {$wpdb->postmeta}
 				 WHERE meta_key = '_billing_phone' AND meta_value REGEXP %s
-				 ORDER BY post_id DESC
+				 ORDER BY post_id + 0 DESC
 				 LIMIT %d",
 				$pattern,
 				self::MAX_PHONE_CANDIDATES
