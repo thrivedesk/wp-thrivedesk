@@ -510,6 +510,18 @@ jQuery(document).ready(($) => {
                 text: __('Reply text can not be empty!', 'thrivedesk'),
             })
         } else {
+            const submitButton = $('#td_conversation_reply_submit');
+            const showFailure = (message) => {
+                $('#td-reply-spinner').hide();
+                submitButton.prop('disabled', false);
+                Swal.fire({
+                    icon: 'error',
+                    title: __('Oops...', 'thrivedesk'),
+                    text: message,
+                })
+            };
+
+            submitButton.prop('disabled', true);
             $('#td-reply-spinner').show();
             jQuery.post(
                 td_objects.ajax_url,
@@ -532,15 +544,10 @@ jQuery(document).ready(($) => {
                             location.reload();
                         })
                     } else {
-                        $('#td-reply-spinner').hide();
-                        Swal.fire({
-                            icon: 'error',
-                            title: __('Oops...', 'thrivedesk'),
-                            text: response.message,
-                        })
+                        showFailure(response.message);
                     }
                 }
-            );
+            ).fail(() => showFailure(__('Your reply could not be sent. Please try again.', 'thrivedesk')));
         }
     });
 
