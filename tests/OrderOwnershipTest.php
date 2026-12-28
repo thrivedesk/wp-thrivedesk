@@ -19,7 +19,15 @@ class OrderOwnershipTest extends TD_Ajax_TestCase {
 	const OWNER    = 'owner@example.com';
 	const ATTACKER = 'attacker@example.com';
 
+	const PHONE = '+15550103001';
+
 	const REJECTED = 'Order does not belong to this customer.';
+
+	public static function set_up_before_class() {
+		parent::set_up_before_class();
+
+		wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\DataSynchronizer::class )->create_database_tables();
+	}
 
 	public function set_up() {
 		parent::set_up();
@@ -131,6 +139,153 @@ class OrderOwnershipTest extends TD_Ajax_TestCase {
 
 		$this->assertSame( 'Success', $body['message'] ?? null );
 		$this->assertSame( 'completed', wc_get_order( $order_id )->get_status(), 'the owning customer must still be able to mutate' );
+	}
+
+	public static function mutator_actions_in_each_storage(): array {
+		$cases = array();
+
+		foreach ( self::mutator_actions() as $name => $case ) {
+			$cases[ "$name, HPOS on" ]  = array_merge( $case, array( 'yes' ) );
+			$cases[ "$name, HPOS off" ] = array_merge( $case, array( 'no' ) );
+		}
+
+		return $cases;
+	}
+
+	private function store_orders_in( string $hpos ) {
+		add_filter(
+			'pre_option_woocommerce_custom_orders_table_enabled',
+			static function () use ( $hpos ) {
+				return $hpos;
+			}
+		);
+	}
+
+	private function make_product(): string {
+		$product = new \WC_Product_Simple();
+		$product->set_name( 'Widget' );
+		$product->set_regular_price( '50' );
+		$product->save();
+
+		return (string) $product->get_id();
+	}
+
+	private function make_order_with_phone( string $product_id, string $phone ): string {
+		$order = wc_create_order();
+		$order->set_billing_email( self::OWNER );
+		$order->set_billing_country( 'US' );
+		$order->set_billing_phone( $phone );
+		$order->add_product( wc_get_product( $product_id ), 1 );
+		$order->calculate_totals();
+		$order->save();
+
+		return (string) $order->get_id();
+	}
+
+	private function mutate_by_phone( string $action, array $extra, string $order_id, string $product_id, string $email = '' ): array {
+		foreach ( array( 'item', 'item_id' ) as $param ) {
+			if ( isset( $extra[ $param ] ) ) {
+				$extra[ $param ] = $product_id;
+			}
+		}
+
+		$extra['extra'] = array( 'phone' => self::PHONE );
+
+		return $this->dispatch( $this->mutator_payload( $action, $extra, $order_id, $email ) );
+	}
+
+	private function order_state( string $order_id ): array {
+		$order = wc_get_order( $order_id );
+
+		return array( $order->get_status(), $order->get_total(), $order->get_item_count(), $order->get_coupon_codes() );
+	}
+
+	private function make_coupon() {
+		$coupon = new \WC_Coupon();
+		$coupon->set_code( 'save10' );
+		$coupon->set_amount( '10' );
+		$coupon->save();
+	}
+
+	/**
+	 * @dataProvider mutator_actions_in_each_storage
+	 */
+	public function test_a_phone_that_owns_the_order_may_change_it( string $action, array $extra, string $hpos ) {
+		$this->store_orders_in( $hpos );
+		$this->make_coupon();
+		$product_id = $this->make_product();
+		$order_id   = $this->make_order_with_phone( $product_id, '(555) 010-3001' );
+		$before     = $this->order_state( $order_id );
+
+		$body = $this->mutate_by_phone( $action, $extra, $order_id, $product_id );
+
+		$this->assertSame( 'Success', $body['message'] ?? null );
+
+		if ( 'woocommerce_subscription_cancel' !== $action ) {
+			$this->assertNotSame( $before, $this->order_state( $order_id ) );
+		}
+	}
+
+	/**
+	 * @dataProvider mutator_actions_in_each_storage
+	 */
+	public function test_a_phone_never_opens_another_order_of_the_same_contact( string $action, array $extra, string $hpos ) {
+		$this->store_orders_in( $hpos );
+		$this->make_coupon();
+		$product_id = $this->make_product();
+		$this->make_order_with_phone( $product_id, self::PHONE );
+
+		foreach ( array( '(555) 010-3002', '' ) as $other_phone ) {
+			$order_id = $this->make_order_with_phone( $product_id, $other_phone );
+			$before   = $this->order_state( $order_id );
+
+			$body = $this->mutate_by_phone( $action, $extra, $order_id, $product_id );
+
+			$this->assertSame( self::REJECTED, $body['message'] ?? null );
+			$this->assertSame( $before, $this->order_state( $order_id ) );
+		}
+	}
+
+	/**
+	 * @dataProvider mutator_actions
+	 */
+	public function test_a_phone_reports_a_missing_order( string $action, array $extra ) {
+		$body = $this->mutate_by_phone( $action, $extra, '99999999', '1' );
+
+		$this->assertSame( 'Order not found.', $body['message'] ?? null );
+	}
+
+	public static function emails_that_do_not_own_the_order(): array {
+		return array(
+			'another customer' => array( self::ATTACKER ),
+			'not an email'     => array( 'not-an-email' ),
+		);
+	}
+
+	/**
+	 * @dataProvider emails_that_do_not_own_the_order
+	 */
+	public function test_an_email_decides_alone_when_a_phone_is_sent_too( string $email ) {
+		$product_id = $this->make_product();
+		$order_id   = $this->make_order_with_phone( $product_id, self::PHONE );
+		$before     = $this->order_state( $order_id );
+
+		$body = $this->mutate_by_phone( 'woocommerce_order_status_update', array( 'order_status' => 'completed' ), $order_id, $product_id, $email );
+
+		$this->assertSame( self::REJECTED, $body['message'] ?? null );
+		$this->assertSame( $before, $this->order_state( $order_id ) );
+	}
+
+	public function test_a_malformed_phone_owns_no_order() {
+		$order_id = $this->make_order_with_phone( $this->make_product(), '5550103001' );
+
+		$payload          = $this->mutator_payload( 'woocommerce_order_status_update', array( 'order_status' => 'completed' ), $order_id, '' );
+		$payload['extra'] = array( 'phone' => '5550103001' );
+
+		$body = $this->dispatch( $payload );
+
+		$this->assertSame( self::REJECTED, $body['message'] ?? null );
+		$this->assertSame( 'pending', wc_get_order( $order_id )->get_status() );
 	}
 
 	/**
